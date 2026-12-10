@@ -15,6 +15,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10121C;--card:#1A1D2B;--ink:#E9EBF5;--mute:#A4AAC4;--line:#2B3046;--pri:#8E8CFF;--onpri:#10121C;--prisoft:#262A4A;--star:#FBBF24;--starline:#E0A410;--ok:#5BD68A;--okbg:#15301F;--wait:#F7B866;--waitbg:#37280F;--bad:#FF8A80;--badbg:#3A1C1C;--hero1:#3A34B8;--hero2:#5B2AB0;--shadow:none;--h0:#7FA6FF;--h1:#B69BFF;--h2:#53D69E;--h3:#FFAE5C;--h4:#FF85AF;--h5:#55D3DE}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#10121C;--card:#1A1D2B;--ink:#E9EBF5;--mute:#A4AAC4;--line:#2B3046;--pri:#8E8CFF;--onpri:#10121C;--prisoft:#262A4A;--star:#FBBF24;--starline:#E0A410;--ok:#5BD68A;--okbg:#15301F;--wait:#F7B866;--waitbg:#37280F;--bad:#FF8A80;--badbg:#3A1C1C;--hero1:#3A34B8;--hero2:#5B2AB0;--shadow:none;--h0:#7FA6FF;--h1:#B69BFF;--h2:#53D69E;--h3:#FFAE5C;--h4:#FF85AF;--h5:#55D3DE}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:84px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -40,6 +41,18 @@ p{margin:6px 0}
 .hbal .ic{width:18px;height:18px}
 .lang{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:44px;font-size:14px}
 .view{flex:1;padding:8px 16px 24px}
+.who{border:0;background:transparent;padding:4px 6px;margin:-4px -6px;border-radius:12px;min-height:44px;cursor:pointer;max-width:60%}
+.who:hover{background:var(--card)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:600;font-size:16px;color:#fff;background:var(--hc)}
+.chev{width:18px;height:18px;color:var(--mute)}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:12px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:60px}
+.prow .tx{flex:1;display:flex;flex-direction:column}
+.prow.on{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.prow.on>.ic{color:var(--pri)}
+.cardsheet{padding-top:14px}
+.cardimg{display:block;width:100%;max-width:420px;margin:0 auto 12px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.sendp{gap:8px}
 /* hero */
 .hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-radius:20px;padding:16px;margin:6px 0 8px;box-shadow:var(--shadow)}
 .htop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -105,7 +118,8 @@ p{margin:6px 0}
 /* news */
 .news{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--pri);border-radius:14px;padding:4px 14px 12px;margin:6px 0 10px}
 .news h3{margin:10px 0 6px}
-.nl{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14.5px}
+.nl{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+.nl:last-of-type{border-bottom:0;margin-bottom:8px}
 .nl.ok .ic{color:var(--ok)} .nl.no .ic{color:var(--wait)}
 .nl .ic{width:19px;height:19px;margin-top:2px}
 .nl .sn{margin-inline-start:auto}
@@ -239,6 +253,87 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
 .celebox .plus{font-size:30px;color:var(--starline);font-variant-numeric:tabular-nums;direction:ltr}
 @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes fly{0%{transform:rotate(var(--a)) translateY(0) scale(.6);opacity:1}100%{transform:rotate(var(--a)) translateY(-95px) scale(1);opacity:0}}
+/* groups on the tasks screen */
+.today{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;margin:12px 0 0}
+.today .ic{width:18px;height:18px}
+.grp{margin-top:16px}
+.gh{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.gh h2{font-size:19px}
+.gic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--prisoft);color:var(--pri);flex:none}
+.gic .ic{width:19px;height:19px}
+.g-quran .gic{color:var(--h2);background:color-mix(in srgb,var(--h2) 14%,transparent)}
+.g-help .gic{color:var(--h4);background:color-mix(in srgb,var(--h4) 14%,transparent)}
+.g-move .gic{color:var(--h3);background:color-mix(in srgb,var(--h3) 14%,transparent)}
+.gcount{margin-inline-start:auto}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:44px;box-shadow:var(--shadow);position:relative}
+.mini:disabled{opacity:1;cursor:default}
+.mini .tic{width:38px;height:38px;border-radius:11px}
+.mini .tic .ic{width:21px;height:21px}
+.mini .tx{width:100%;display:flex;flex-direction:column;gap:2px}
+.mini .tn{font-size:14.5px;font-weight:600;line-height:1.35}
+.mini .sn .ic{width:14px;height:14px}
+.mini .sn,.mini .praise{font-size:12.5px}
+.mk{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--prisoft);color:var(--pri)}
+.mk .ic{width:18px;height:18px}
+.mini.done{background:var(--okbg);border-color:transparent}
+.mini.done .mk{background:var(--ok);color:var(--card)}
+.mini.wait .mk{background:var(--waitbg);color:var(--wait)}
+.praise{color:var(--h4);font-weight:600}
+.wk{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.mvcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.mvcard .row{margin-top:8px}
+.mvh{font-weight:600;margin:0}
+.runrow{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
+.runclock{font-size:34px;font-variant-numeric:tabular-nums;direction:ltr;color:var(--pri)}
+/* break sheet */
+.bhead{display:flex;align-items:center;gap:10px}
+.bhead h3{margin:0}
+.mvtxt{display:block;font-size:19px;font-weight:600;text-align:center;margin:16px 0 4px;line-height:1.5}
+.bclock{font-size:72px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;line-height:1.1;margin:10px auto;width:220px;height:220px;border-radius:50%;display:grid;place-items:center;border:8px solid var(--prisoft);color:var(--pri)}
+.bclock.on{border-color:var(--pri);animation:breathe 2s ease-in-out infinite}
+.bclock.fin{border-color:var(--ok);color:var(--ok)}
+@keyframes breathe{50%{transform:scale(1.03)}}
+.bsub{text-align:center;color:var(--mute);min-height:26px;margin:4px 0;font-weight:600}
+.brk .row .b{font-weight:400}
+.moves{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 0}
+.mvrow{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line)}
+:root[dir=rtl] .mvrow{padding:6px 12px 6px 6px}
+.mvrow:last-child{border-bottom:0}
+.mvrow .tn{flex:1;font-weight:400;font-size:14.5px}
+.xbtn{width:44px;height:44px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;border-radius:10px;flex:none}
+.mvadd{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.mvadd .b{align-self:flex-start}
+/* reward types, badges, tips */
+.tchip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;color:var(--hc);background:color-mix(in srgb,var(--hc) 13%,transparent);white-space:nowrap;line-height:1.6;width:fit-content}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.tsel{border:1px solid transparent;min-height:44px;padding:0 14px;font-size:14px;cursor:pointer}
+.tsel.on{border-color:var(--hc);box-shadow:0 0 0 1px var(--hc)}
+.tip{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--h4) 10%,var(--card));border:1px solid color-mix(in srgb,var(--h4) 25%,transparent);border-radius:14px;padding:10px 12px;font-size:14px;margin:6px 0 12px}
+.tip .ic{color:var(--h4);margin-top:2px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.bdg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bdg b{font-size:13.5px;line-height:1.3}
+.bdg small{font-size:11.5px;color:var(--mute);line-height:1.35}
+.bdg small.bd{direction:ltr;font-variant-numeric:tabular-nums;color:var(--ok);font-weight:600}
+.md{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--mute)}
+.bdg.on .md{background:linear-gradient(135deg,#FFD24D,#F5A00B);color:#5A3A00;box-shadow:0 0 0 3px color-mix(in srgb,var(--star) 30%,transparent)}
+.bdg:not(.on){opacity:.72}
+.nt{flex:1;display:flex;flex-direction:column;min-width:0}
+.nt small{font-size:13px;line-height:1.5}
+.snote{margin:4px 0 0;background:var(--prisoft);border-radius:10px;padding:6px 10px;font-size:14px}
+.snote b{font-weight:600;color:var(--pri)}
+.inp.note{margin-top:10px;min-height:44px;font-size:15px}
+.cheart{width:44px;height:44px;color:var(--h4);margin:0 auto 4px}
+.celebox .cl1{font-weight:600}
+.celebox .cl2{color:var(--mute);font-size:14.5px;margin-top:2px}
+.clb{display:inline-flex;align-items:center;gap:6px;justify-content:center;margin-top:8px;color:var(--starline);font-weight:600}
+.bytype{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.btr{display:flex;align-items:center;gap:10px}
+.btr .sn{margin-inline-start:auto}
+.segc.grps .sg,.segc.every .sg{font-size:13px;padding:0 2px;line-height:1.3}
+.wt th,.wt td{padding:8px 3px}
+.wt thead th{font-size:11.5px;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -255,15 +350,18 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   'use strict';
   var CONFIG = { key: 'stadam', name: ['آدم', 'Adam'], title: ['آدم', 'Adam'] };
 
-  var S = null, store = null, saveT = null, root = null;
+  var ROOT = null, G = null, S = null, store = null, saveT = null, root = null;
   var tab = 'tasks', mtab = 'tasks', unlocked = false, lastAct = 0, M = null, weekOff = 0;
   var toastT = null, lockT = null, padKey = null;
   var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
   /* ---------- language ---------- */
-  function T(ar, en) { return S && S.lang === 'en' ? en : ar; }
+  function T(ar, en) { return G && G.lang === 'en' ? en : ar; }
+  // Egyptian Arabic addressed to the child follows the profile: GN('اختار', 'اختاري'). English stays neutral.
+  var GEN = {};
+  function GN(m, f) { if (m !== f) GEN[m] = f; return S && S.gender === 'f' ? f : m; }
   function n2(n, ar1, ar2, arFew, arMany, en1, enN) {          // Arabic counting forms
-    if (S.lang === 'en') return n + ' ' + (n === 1 ? en1 : enN);
+    if (G.lang === 'en') return n + ' ' + (n === 1 ? en1 : enN);
     if (n === 1) return ar1; if (n === 2) return ar2;
     return n + ' ' + (n >= 3 && n <= 10 ? arFew : arMany);
   }
@@ -271,13 +369,71 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   function versesTxt(n) { return n2(n, 'آية واحدة', 'آيتين', 'آيات', 'آية', 'verse', 'verses'); }
   function daysTxt(n) { return n === 0 ? T('0 يوم', '0 days') : n2(n, 'يوم واحد', 'يومين', 'أيام', 'يوم', 'day', 'days'); }
   function minTxt(n) { return n2(n, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة', 'minute', 'minutes'); }
-  function person() { return (S.name || '').trim() || T(CONFIG.name[0], CONFIG.name[1]); }
-  function title() { return (S.title || '').trim() || T(CONFIG.title[0], CONFIG.title[1]); }
+  function pname(p) { return (p.name || '').trim() || T(CONFIG.name[0], CONFIG.name[1]); }
+  function person() { return pname(S); }
+  function title() { return (G.title || '').trim() || T(CONFIG.title[0], CONFIG.title[1]); }
 
   var DEF = {
     hw: ['الواجب', 'Homework'], study: ['المذاكرة', 'Study'], quran: ['حفظ القرآن', 'Quran memorizing'], rev: ['المراجعة', 'Revision'],
-    play: ['ساعة لعب', 'An hour of play'], out: ['خروجة', 'A day out'], toy: ['لعبة جديدة', 'A new toy']
+    play: ['ساعة لعب', 'An hour of play'], out: ['خروجة', 'A day out'], toy: ['لعبة جديدة', 'A new toy'],
+    together: ['وقت مع بابا أو ماما (كورة، مشي، لعبة)', 'Time with Mum or Dad (football, a walk, a game)'],
+    dinner: ['اختيار أكلة العشا من اللي في البيت', "Choose tonight's dinner from what's at home"],
+    outing: ['اختيار خروجة ببلاش للعيلة (حديقة، زيارة، مكتبة)', 'Pick a free family outing (park, a visit, the library)'],
+    story: ['قصة أو فيلم وثائقي مع بابا أو ماما', 'A story or a documentary together'],
+    project: ['رسم أو تجربة علمية بحاجات البيت', 'Drawing or a science experiment with things at home'],
+    boss: ['يوم «المسؤول»: اختيار نشاط العيلة يوم الإجازة', '"In charge" day: choose the family activity on the day off'],
+    friend: ['عزومة صاحب أو صاحبة في البيت', 'Invite a friend over'],
+    late: ['سهر ساعة زيادة يوم الإجازة', 'Stay up an hour later on the weekend'],
+    screen: ['نص ساعة شاشة زيادة', '30 extra minutes of screen time'],
+    sib: ['ساعدت أخويا/أختي', 'Helped my brother/sister'], mom: ['ساعدت ماما', 'Helped Mum'], dad: ['ساعدت بابا', 'Helped Dad'],
+    room: ['رتّبت أوضتي', 'Tidied my room'], bag: ['جهّزت شنطة المدرسة لوحدي', 'Packed my school bag myself'],
+    table: ['ساعدت في السفرة والأكل', 'Helped with the table and the meal'], plants: ['سقيت الزرع', 'Watered the plants'],
+    share: ['شاركت حاجتي مع حد', 'Shared something of mine'], sorry: ['اعتذرت أو صالحت حد', 'Said sorry or made up with someone'],
+    kind: ['كلمة حلوة لحد تعبان', 'A kind word to someone tired']
   };
+  var HELP_PRAISE = {
+    sib: ['مساعدتك لأخوك أو أختك بتفرق معاهم.', 'Your help made a difference to your brother or sister.'],
+    mom: ['ماما ارتاحت شوية بفضلك.', 'Mum got a little rest thanks to you.'], dad: ['بابا خلّص أسرع بمساعدتك.', 'Dad finished faster with your help.'],
+    room: ['أوضتك بقت مرتبة ومريحة.', 'Your room is tidy and comfortable now.'], bag: ['جهّزت حاجتك لوحدك. ده اعتماد على النفس.', 'You got your things ready on your own. That is independence.', 'جهّزتي حاجتك لوحدك. ده اعتماد على النفس.'],
+    table: ['السفرة اتجهزت أسرع بإيدك.', 'The table was ready sooner with your help.'], plants: ['الزرع شرب بفضلك.', 'The plants got their water thanks to you.'],
+    share: ['المشاركة فرّحت اللي قدامك.', 'Sharing made someone happy.'], sorry: ['الاعتذار محتاج شجاعة، وانت عملته.', 'Saying sorry takes courage, and you did it.', 'الاعتذار محتاج شجاعة، وانتي عملتيه.'],
+    kind: ['كلمة حلوة بتفرق جداً مع اللي تعبان.', 'A kind word means a lot to someone tired.']
+  };
+  // reward types: every default costs nothing; experiences and time together come first
+  var RTYPES = [['exp', 'تجربة', 'Experience', 2], ['together', 'وقت مع بعض', 'Time together', 4], ['choice', 'اختيار', 'Choice', 0], ['resp', 'مسؤولية', 'Responsibility', 5], ['screen', 'شاشة', 'Screen', 3]];
+  function rtype(k) { return RTYPES.filter(function (x) { return x[0] === k; })[0]; }
+  function defRewards() {
+    return [
+      { id: 'together', key: 'together', icon: 'ball', hue: 4, cost: 15, type: 'together' },
+      { id: 'story', key: 'story', icon: 'book', hue: 1, cost: 12, type: 'together' },
+      { id: 'dinner', key: 'dinner', icon: 'plate', hue: 3, cost: 10, type: 'choice' },
+      { id: 'project', key: 'project', icon: 'flask', hue: 2, cost: 20, type: 'exp' },
+      { id: 'outing', key: 'outing', icon: 'tree', hue: 2, cost: 30, type: 'choice' },
+      { id: 'friend', key: 'friend', icon: 'home', hue: 5, cost: 35, type: 'exp' },
+      { id: 'late', key: 'late', icon: 'moon', hue: 1, cost: 20, type: 'choice' },
+      { id: 'boss', key: 'boss', icon: 'crown', hue: 5, cost: 50, type: 'resp' },
+      { id: 'screen', key: 'screen', icon: 'tv', hue: 3, cost: 25, type: 'screen' }
+    ];
+  }
+  // movement breaks: safe indoors, no equipment except a book; written as «we» so they read the same for anyone
+  var MOVES = {
+    leg: ['يلا نقف على رجل واحدة 30 ثانية، وبعدين على التانية', 'Stand on one leg for 30 seconds, then the other', 60, 1],
+    jump4: ['ننط 4 نطات في مكاننا', 'Jump 4 times on the spot', 15],
+    star10: ['10 نطات نجمة: نفتح الإيدين والرجلين مع بعض', '10 star jumps: arms and legs out together', 30],
+    toes5: ['نلمس صوابع رجلينا 5 مرات بالراحة', 'Touch your toes 5 times, slowly', 30],
+    bookhead: ['نحط كتاب على راسنا ونقف ثابتين 20 ثانية', 'Balance a book on your head for 20 seconds', 20],
+    march: ['نمشي في مكاننا 30 ثانية ونرفع ركبنا', 'March on the spot for 30 seconds, knees up', 30],
+    reach: ['نرفع إيدينا لفوق ونتمطّع ونعد لـ 10', 'Stretch your arms up high and count to 10', 15],
+    heeltoe: ['نمشي كعب في صباع من أول الأوضة لآخرها', 'Walk heel-to-toe across the room', 30],
+    breathe: ['ناخد 5 أنفاس عميقة وبطيئة', 'Take 5 slow, deep breaths', 30]
+  };
+  var HELP = [['sib', 'people', 4], ['mom', 'heart', 4], ['dad', 'wrench', 0], ['room', 'home', 5], ['bag', 'bag', 1], ['table', 'plate', 3], ['plants', 'sprout', 2], ['share', 'gift', 4], ['sorry', 'smile', 5], ['kind', 'chat', 1]];
+  function helpTasks() { return HELP.map(function (h) { return { id: h[0], key: h[0], grp: 'help', icon: h[1], hue: h[2], stars: 1, freq: 'd', on: true }; }); }
+  var GROUPS = [['study', 'مذاكرة', 'Study', 'notebook'], ['quran', 'قرآن', 'Quran', 'quran'], ['help', 'مساعدة وخير', 'Helping and kindness', 'heart'], ['move', 'حركة', 'Movement', 'run']];
+  function grpOf(t) { return t.grp || ({ hw: 'study', study: 'study', rev: 'study', quran: 'quran' })[t.key] || 'help'; }
+  function defMoves() { return Object.keys(MOVES).map(function (k) { return { id: k, key: k, secs: MOVES[k][2], half: !!MOVES[k][3] }; }); }
+  function mvName(m) { return (m.name || '').trim() || (MOVES[m.key] ? T(MOVES[m.key][0], MOVES[m.key][1]) : '?'); }
+  var BREAK_CAP = 3;   // break stars per day
   function nm(x) { return (x.name || '').trim() || (DEF[x.key] ? T(DEF[x.key][0], DEF[x.key][1]) : '?'); }
 
   /* ---------- Quran: surah names and verse counts ---------- */
@@ -299,37 +455,76 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   /* ---------- state ---------- */
-  function fresh() {
+  function freshG() { return { lang: 'ar', theme: 'auto', sound: true, title: '', approval: false, pin: null, pinFail: { n: 0, until: 0 } }; }
+  function fresh() {   // one child's profile
     return {
-      v: 1, updatedAt: 0, lang: 'ar', theme: 'auto', sound: true, name: '', title: '',
-      approval: false, pin: null, pinFail: { n: 0, until: 0 },
+      id: 'p' + uid(), name: '', gender: 'm',
       tasks: [
-        { id: 'hw', key: 'hw', icon: 'notebook', hue: 0, stars: 2, freq: 'd', on: true },
-        { id: 'study', key: 'study', icon: 'clock', hue: 1, stars: 3, freq: 'd', on: true },
-        { id: 'quran', key: 'quran', icon: 'quran', hue: 2, stars: 5, freq: 'd', on: true },
-        { id: 'rev', key: 'rev', icon: 'refresh', hue: 3, stars: 5, freq: 'w', on: true }
-      ],
-      rewards: [
-        { id: 'play', key: 'play', icon: 'gamepad', hue: 0, cost: 30 },
-        { id: 'out', key: 'out', icon: 'tree', hue: 2, cost: 60 },
-        { id: 'toy', key: 'toy', icon: 'gift', hue: 4, cost: 150 }
-      ],
-      goal: null, claims: [], reqs: [], quran: []
+        { id: 'hw', key: 'hw', grp: 'study', icon: 'notebook', hue: 0, stars: 2, freq: 'd', on: true },
+        { id: 'study', key: 'study', grp: 'study', icon: 'clock', hue: 1, stars: 3, freq: 'd', on: true },
+        { id: 'rev', key: 'rev', grp: 'study', icon: 'refresh', hue: 3, stars: 5, freq: 'w', on: true },
+        { id: 'quran', key: 'quran', grp: 'quran', icon: 'quran', hue: 2, stars: 5, freq: 'd', on: true }
+      ].concat(helpTasks()),
+      rewards: defRewards(), rv: 3,
+      goal: null, claims: [], reqs: [], quran: [], badges: {},
+      breaks: { on: true, every: 25 }, moves: defMoves(), moved: [], run: null
     };
   }
-  S = fresh();
+  function freshRoot() { var p = fresh(); p.id = 'p1'; return { v: 2, updatedAt: 0, G: freshG(), cur: p.id, profiles: [p] }; }
+  function setRoot(r) { ROOT = r; G = ROOT.G; S = ROOT.profiles.filter(function (p) { return p.id === ROOT.cur; })[0] || ROOT.profiles[0]; ROOT.cur = S.id; }
+  function switchTo(id) { ROOT.cur = id; setRoot(ROOT); }
+  setRoot(freshRoot());
   function save() {
-    S.updatedAt = Date.now();
-    try { localStorage.setItem(CONFIG.key, JSON.stringify(S)); } catch (e) { }
-    if (store) { clearTimeout(saveT); saveT = setTimeout(function () { store.save(S).catch(function () { }); }, 1200); }
+    ROOT.updatedAt = Date.now();
+    try { localStorage.setItem(CONFIG.key, JSON.stringify(ROOT)); } catch (e) { }
+    if (store) { clearTimeout(saveT); saveT = setTimeout(function () { store.save(ROOT).catch(function () { }); }, 1200); }
   }
-  function valid(x) { return x && x.v === 1 && Array.isArray(x.tasks) && Array.isArray(x.claims); }
-  function loadLocal() { try { var t = localStorage.getItem(CONFIG.key); if (t) { var x = JSON.parse(t); if (valid(x)) return x; } } catch (e) { } return null; }
-  function adopt(x) { if (valid(x) && (x.updatedAt || 0) > (S.updatedAt || 0)) { S = Object.assign(fresh(), x); render(); } }
+  // v1 = one person's state (first versions of the app); v2 = shared settings + several child profiles
+  function valid(x) { return x && ((x.v === 1 && Array.isArray(x.tasks) && Array.isArray(x.claims)) || (x.v === 2 && Array.isArray(x.profiles) && x.profiles.length > 0)); }
+  var SHARED = ['lang', 'theme', 'sound', 'title', 'approval', 'pin', 'pinFail'];
+  function upgradeRoot(x) {
+    x = JSON.parse(JSON.stringify(x));
+    if (x.v === 1) {   // the existing single user becomes the first profile (Adam, boy); nothing is dropped
+      var g = freshG(); SHARED.forEach(function (k) { if (x[k] !== undefined) g[k] = x[k]; delete x[k]; });
+      var up = x.updatedAt || 0; delete x.v; delete x.updatedAt;
+      x.id = 'p1'; x.gender = x.gender || 'm'; x.name = x.name || '';
+      x = { v: 2, updatedAt: up, G: g, cur: 'p1', profiles: [x] };
+    }
+    x.G = Object.assign(freshG(), x.G);
+    x.profiles = x.profiles.map(upgrade);
+    return x;
+  }
+  /* data saved before the reward revision (no rv): defaults the user never touched are replaced by the new
+     free set; edited defaults and the user's own rewards are kept. */
+  var V1 = { play: ['gamepad', 0, 30, 'screen'], out: ['tree', 2, 60, 'exp'], toy: ['gift', 4, 150, null] };
+  function upgrade(x) {
+    x = JSON.parse(JSON.stringify(x));
+    if (!(x.rv >= 2)) {
+      var kept = (x.rewards || []).filter(function (r) {
+        var o = V1[r.key]; if (!o) return true;
+        var untouched = !(r.name || '').trim() && r.icon === o[0] && r.hue === o[1] && r.cost === o[2];
+        if (!untouched && o[3] && !r.type) r.type = o[3];
+        return !untouched;
+      });
+      var hasScreen = kept.some(function (r) { return r.type === 'screen'; }), have = {};
+      kept.forEach(function (r) { have[r.id] = 1; });
+      defRewards().forEach(function (r) { if (!have[r.id] && !(r.type === 'screen' && hasScreen)) kept.push(r); });
+      if (x.goal && !kept.some(function (r) { return r.id === x.goal; })) x.goal = null;
+      x.rewards = kept; x.rv = 2;
+    }
+    if (!(x.rv >= 3)) {
+      var ids = {}; (x.tasks || []).forEach(function (t) { ids[t.id] = 1; if (!t.grp) t.grp = grpOf(t); });
+      helpTasks().forEach(function (t) { if (!ids[t.id]) x.tasks.push(t); });
+      x.rv = 3;
+    }
+    return Object.assign(fresh(), x);
+  }
+  function loadLocal() { try { var t = localStorage.getItem(CONFIG.key); if (t) { var x = JSON.parse(t); if (valid(x)) return upgradeRoot(x); } } catch (e) { } return null; }
+  function adopt(x) { if (valid(x) && (x.updatedAt || 0) > (ROOT.updatedAt || 0)) { var cur = ROOT.cur; x = upgradeRoot(x); if (x.profiles.some(function (p) { return p.id === cur; })) x.cur = cur; setRoot(x); render(); } }
 
   /* ---------- numbers derived from the state ---------- */
   function sum(a, f) { var t = 0; a.forEach(function (x) { t += f(x) || 0; }); return t; }
-  function earned() { return sum(S.claims, function (c) { return c.st === 'a' ? c.stars : 0; }); }
+  function earned() { return sum(S.claims, function (c) { return c.st === 'a' ? c.stars : 0; }) + sum(S.moved, function (m) { return m.stars; }); }
   function spent() { return sum(S.reqs, function (r) { return r.st === 'g' ? r.cost : 0; }); }
   function held() { return sum(S.reqs, function (r) { return r.st === 'p' ? r.cost : 0; }); }
   function balance() { return earned() - spent(); }
@@ -360,6 +555,43 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     return m;
   }
   function totalVerses() { var m = quranBySurah(), t = 0; for (var s in m) t += m[s]; return t; }
+  var BADGES = [
+    ['first', 'star', 'أول نجمة', 'First star', 'أول مهمة تتحسب', 'Your first counted task'],
+    ['week1', 'flame', 'أول أسبوع', 'First week', 'سلسلة 7 أيام (يوم فايت مسموح)', 'A 7-day streak (one missed day allowed)'],
+    ['row7', 'calendar', '7 أيام ورا بعض', '7 days in a row', '7 أيام من غير ولا يوم فايت', '7 days with no day missed'],
+    ['surah1', 'quran', 'أول سورة كاملة', 'First full surah', 'حفظ سورة كاملة', 'Memorize a whole surah'],
+    ['v100', 'trophy', '100 آية', '100 verses', '100 آية محفوظة', '100 verses memorized'],
+    ['study10', 'clock', '10 جلسات مذاكرة', '10 study sessions', '10 مرات مذاكرة اتحسبت', '10 counted study sessions'],
+    ['tasks30', 'list', '30 مهمة', '30 tasks', '30 مهمة اتحسبت', '30 counted tasks'],
+    ['help10', 'heart', 'إيد الخير', 'Helping hand', '10 مساعدات أو أعمال خير', '10 helping or kind deeds'],
+    ['back', 'refresh', 'رجوع أقوى', 'Came back stronger', 'مهمة ما اتوافقش عليها، اتعملت تاني واتحسبت', 'A task not approved, done again and counted']
+  ];
+  function maxRun() {
+    var on = activeDays(), best = 0;
+    Object.keys(on).forEach(function (k) { if (on[addDays(k, -1)]) return; var n = 0; while (on[k]) { n++; k = addDays(k, 1); } best = Math.max(best, n); });
+    return best;
+  }
+  function checkBadges() {   // returns the ids earned just now
+    var ok = S.claims.filter(function (c) { return c.st === 'a'; }), by = quranBySurah(), got = [];
+    var cond = {
+      first: ok.length > 0, week1: streak() >= 7, row7: maxRun() >= 7,
+      surah1: Object.keys(by).some(function (s) { return by[s] >= AYAT[s - 1]; }), v100: totalVerses() >= 100,
+      study10: ok.filter(function (c) { return c.key === 'study'; }).length >= 10, tasks30: ok.length >= 30,
+      back: ok.some(function (c) { return c.back; }), help10: ok.filter(function (c) { return (c.grp || 'help') === 'help' && !/^(hw|study|rev|quran)$/.test(c.key); }).length >= 10
+    };
+    BADGES.forEach(function (b) { if (cond[b[0]] && !S.badges[b[0]]) { S.badges[b[0]] = { d: dkey(), seen: !G.approval }; got.push(b[0]); } });
+    return got;
+  }
+  function badgeName(id) { var b = BADGES.filter(function (x) { return x[0] === id; })[0]; return b ? T(b[2], b[3]) : id; }
+  function praise(c) {   // names the effort, not the person
+    if (c.back) return T(GN('رجعت للمهمة دي بعد ما ما اتوافقش عليها وخلصتها. ده مجهود حقيقي.', 'رجعتي للمهمة دي بعد ما ما اتوافقش عليها وخلصتيها. ده مجهود حقيقي.'), 'You came back to this task after it was not approved, and finished it. That is real effort.');
+    if (c.key === 'study' && c.min) return T(GN('ذاكرت ', 'ذاكرتي ') + minTxt(c.min) + ' بتركيز.', minTxt(c.min) + ' of focused study.');
+    if (c.key === 'quran' && c.surah) return T(GN('حفظت ', 'حفظتي ') + versesTxt(c.verses) + ' من سورة ' + surName(c.surah) + '.', 'Memorized ' + versesTxt(c.verses) + ' of ' + surName(c.surah) + '.');
+    if (HELP_PRAISE[c.key]) return T(GN(HELP_PRAISE[c.key][0], HELP_PRAISE[c.key][2] || HELP_PRAISE[c.key][0]), HELP_PRAISE[c.key][1]);
+    if (c.key === 'hw') return T(GN('خلصت الواجب كله.', 'خلصتي الواجب كله.'), 'All the homework is done.');
+    if (c.key === 'rev') return T(GN('راجعت اللي اتعلمته الأسبوع ده.', 'راجعتي اللي اتعلمتيه الأسبوع ده.'), 'You reviewed what you learned this week.');
+    return T(GN('خلصت «', 'خلصتي «'), 'Finished: "') + nm(c) + T('».', '".');
+  }
   function pendingCount() { return S.claims.filter(function (c) { return c.st === 'p'; }).length + S.reqs.filter(function (r) { return r.st === 'p'; }).length; }
 
   /* ---------- PIN: only a salted SHA-256 is stored ---------- */
@@ -396,13 +628,13 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   function setPin(p) {
     var a = new Uint8Array(16); crypto.getRandomValues(a);
     var salt = Array.prototype.map.call(a, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
-    return sha(salt + ':' + p).then(function (h) { S.pin = { salt: salt, hash: h }; S.pinFail = { n: 0, until: 0 }; save(); });
+    return sha(salt + ':' + p).then(function (h) { G.pin = { salt: salt, hash: h }; G.pinFail = { n: 0, until: 0 }; save(); });
   }
-  function checkPin(p) { return S.pin ? sha(S.pin.salt + ':' + p).then(function (h) { return h === S.pin.hash; }) : Promise.resolve(false); }
+  function checkPin(p) { return G.pin ? sha(G.pin.salt + ':' + p).then(function (h) { return h === G.pin.hash; }) : Promise.resolve(false); }
 
   /* ---------- sound + celebration ---------- */
   function chime() {
-    if (!S.sound || RM.matches) return;
+    if (!G.sound || RM.matches) return;
     try {
       var A = window.AudioContext || window.webkitAudioContext, a = new A();
       [659.25, 783.99, 1046.5].forEach(function (f, i) {
@@ -414,17 +646,20 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       setTimeout(function () { try { a.close(); } catch (e) { } }, 1500);
     } catch (e) { }
   }
-  function celebrate(n, line) {
+  function celebrate(n, line, extra, badges) {
     var c = el('div', 'cele'); c.setAttribute('role', 'status');
     var burst = el('div', 'burst'); burst.appendChild(icon('star', 'st heroic', true));
     if (!RM.matches) for (var i = 0; i < 8; i++) { var sp = el('i', 'spark'); sp.style.setProperty('--a', (i * 45 + 22) + 'deg'); sp.appendChild(icon('star', 'st', true)); burst.appendChild(sp); }
     c.appendChild(burst);
     var box = el('div', 'celebox');
     if (n > 0) box.appendChild(el('b', 'plus', '+' + n));
-    box.appendChild(el('span', '', line || T('عاش يا ', 'Well done, ') + person() + '!'));
+    else if (n === 0 && extra) box.appendChild(icon('heart', 'cheart'));
+    box.appendChild(el('span', 'cl1', line || T('عاش يا ', 'Well done, ') + person() + '!'));
+    if (extra) box.appendChild(el('span', 'cl2', extra));
+    (badges || []).forEach(function (id) { var bb = el('span', 'clb'); bb.appendChild(icon('medal')); bb.appendChild(el('span', '', T('وسام جديد: ', 'New badge: ') + badgeName(id))); box.appendChild(bb); });
     c.appendChild(box);
     function done() { if (c.parentNode) c.parentNode.removeChild(c); }
-    c.onclick = done; root.appendChild(c); chime(); setTimeout(done, RM.matches ? 1400 : 1900);
+    c.onclick = done; root.appendChild(c); chime(); setTimeout(done, (RM.matches ? 1400 : 1900) + (extra ? 1200 : 0) + (badges && badges.length ? 1000 : 0));
   }
 
   /* ---------- DOM helpers (user text is only ever set with textContent) ---------- */
@@ -476,10 +711,28 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     left: [['p', 'm15 18-6-6 6-6']],
     right: [['p', 'm9 18 6-6-6-6']],
     back: [['p', 'M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z'], ['p', 'm17 9-5 6'], ['p', 'm12 9 5 6']],
-    target: [['c', 12, 12, 9], ['c', 12, 12, 5], ['c', 12, 12, 1.2, 'f']]
+    down: [['p', 'm6 9 6 6 6-6']],
+    send: [['p', 'M22 2 11 13'], ['p', 'M22 2 15 22l-4-9-9-4z']],
+    share: [['c', 18, 5, 3], ['c', 6, 12, 3], ['c', 18, 19, 3], ['p', 'm8.6 13.5 6.8 4M15.4 6.5l-6.8 4']],
+    file: [['p', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'], ['p', 'M14 2v6h6'], ['p', 'M8 13h8M8 17h5']],
+    target: [['c', 12, 12, 9], ['c', 12, 12, 5], ['c', 12, 12, 1.2, 'f']],
+    moon: [['p', 'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z']],
+    crown: [['p', 'M3 8l4 4 5-7 5 7 4-4-2 11H5z'], ['p', 'M5 22h14']],
+    flask: [['p', 'M9 3h6'], ['p', 'M10 3v6.5L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.5V3'], ['p', 'M7.4 15h9.2']],
+    plate: [['p', 'M6 2v20'], ['p', 'M3 2v6a3 3 0 0 0 6 0V2'], ['p', 'M18 2c-1.7 0-3 2.2-3 5.5V13h3v9']],
+    medal: [['c', 12, 15, 6], ['p', 'M8.6 10.1 6 2h4l2 5 2-5h4l-2.6 8.1'], ['p', 'm12 12.5.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z']],
+    calendar: [['r', 3, 4, 18, 18, 2], ['p', 'M16 2v4M8 2v4M3 10h18']],
+    run: [['c', 14, 4, 2], ['p', 'M10 21l2-5 3 2v4'], ['p', 'M6.5 12l3-4 4 1.5 3 3.5'], ['p', 'M12 16 9.5 9']],
+    play: [['p', 'M7 4v16l13-8z']],
+    people: [['c', 9, 7, 3.5], ['p', 'M2.5 21v-1.5A5.5 5.5 0 0 1 8 14h2a5.5 5.5 0 0 1 5.5 5.5V21'], ['c', 17.5, 9, 2.5], ['p', 'M17 14.2a4.5 4.5 0 0 1 4.5 4.5V21']],
+    wrench: [['p', 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z']],
+    bag: [['p', 'M5 8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z'], ['p', 'M9 5V3.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3.5V5'], ['p', 'M8 14h8'], ['p', 'M10 14v3']],
+    sprout: [['p', 'M12 21v-9'], ['p', 'M12 12c0-4-3-6-8-6 0 4.5 3 6.5 8 6z'], ['p', 'M12 14c0-4.5 3-7.5 8-7.5 0 5-3 7.5-8 7.5z'], ['p', 'M7 21h10']],
+    smile: [['c', 12, 12, 9], ['p', 'M8 14s1.5 2 4 2 4-2 4-2'], ['c', 9, 9.5, .8, 'f'], ['c', 15, 9.5, .8, 'f']],
+    chat: [['p', 'M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z'], ['p', 'M9 11h.01M12 11h.01M15 11h.01']]
   };
-  var TASK_ICONS = ['notebook', 'clock', 'quran', 'refresh', 'book', 'pencil', 'mosque', 'ball', 'bike', 'bed', 'sun', 'drop', 'apple', 'home', 'heart', 'music', 'paint', 'trophy'];
-  var REWARD_ICONS = ['gamepad', 'tree', 'gift', 'icecream', 'tv', 'pizza', 'ball', 'bike', 'music', 'paint', 'book', 'heart'];
+  var TASK_ICONS = ['notebook', 'clock', 'quran', 'refresh', 'book', 'pencil', 'mosque', 'people', 'wrench', 'bag', 'sprout', 'smile', 'chat', 'plate', 'run', 'ball', 'bike', 'bed', 'sun', 'drop', 'apple', 'home', 'heart', 'music', 'paint', 'trophy'];
+  var REWARD_ICONS = ['ball', 'book', 'plate', 'flask', 'tree', 'home', 'moon', 'crown', 'paint', 'bike', 'music', 'heart', 'sun', 'trophy', 'tv', 'gamepad', 'gift', 'icecream'];
   var NS = 'http://www.w3.org/2000/svg';
   function icon(name, cls, filled) {
     var s = document.createElementNS(NS, 'svg');
@@ -496,6 +749,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     return s;
   }
   function badge(name, hue) { var b = el('span', 'tic h' + ((hue || 0) % 6)); b.appendChild(icon(name)); return b; }
+  function typeChip(k) { var t = rtype(k); if (!t) return null; var c = el('span', 'tchip h' + t[3], T(t[1], t[2])); c.setAttribute('data-type', k); return c; }
   function starNum(n, cls) { var s = el('span', 'sn' + (cls ? ' ' + cls : '')); s.appendChild(icon('star', 'st', true)); s.appendChild(el('b', '', String(n))); return s; }
 
   /* ---------- toast + sheets ---------- */
@@ -513,7 +767,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     M.appendChild(box); fill(box); root.appendChild(M);
     var f = box.querySelector('input,select,button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { }
   }
-  function closeModal() { if (M && M.parentNode) M.parentNode.removeChild(M); M = null; padKey = null; }
+  function closeModal() { if (brkT) { clearInterval(brkT); brkT = null; } if (M && M.parentNode) M.parentNode.removeChild(M); M = null; padKey = null; }
   function stepper(val, min, max, step, onChange, label) {
     var w = el('div', 'stepper'), inp = el('input');
     inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = min; inp.max = max; inp.step = step; inp.value = val;
@@ -558,7 +812,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       if (!k) { padEl.appendChild(el('span')); return; }
       var b = btn('key', k === '<' ? null : k, function () { press(k); }, k === '<' ? 'back' : null);
       b.setAttribute('data-k', k);
-      if (k === '<') b.setAttribute('aria-label', T('امسح رقم', 'Delete a digit'));
+      if (k === '<') b.setAttribute('aria-label', T('مسح رقم', 'Delete a digit'));
       b.disabled = locked; padEl.appendChild(b);
     });
     box.appendChild(padEl); draw();
@@ -569,7 +823,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     function step(err) {
       modal(function (m) {
         pinPad(m, {
-          title: first ? T('اكتب الرقم تاني للتأكيد', 'Type the PIN again') : T('رقم سري للمشرف', 'Supervisor PIN'),
+          title: first ? T('الرقم تاني للتأكيد', 'Type the PIN again') : T('رقم سري للمشرف', 'Supervisor PIN'),
           sub: first ? '' : T('4 أرقام. المشرف بس هو اللي يعرفه.', 'Four digits that only the supervisor knows.'),
           err: err,
           onPin: function (p) {
@@ -586,15 +840,19 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
 
   /* ---------- actions ---------- */
   function markDone(t, extra) {
-    var c = { id: uid(), task: t.id, key: t.key || '', name: t.name || '', icon: t.icon, hue: t.hue, day: dkey(), at: Date.now(), stars: t.stars, st: S.approval ? 'p' : 'a', seen: !S.approval };
+    var c = { id: uid(), task: t.id, key: t.key || '', grp: grpOf(t), name: t.name || '', icon: t.icon, hue: t.hue, day: dkey(), at: Date.now(), stars: t.stars, st: G.approval ? 'p' : 'a', seen: !G.approval };
     if (extra) Object.assign(c, extra);
+    var prev = lastClaim(t); if (prev && prev.st === 'r') c.back = true;
     S.claims.push(c);
     if (c.st === 'a' && c.surah) S.quran.push({ id: uid(), day: c.day, surah: c.surah, verses: c.verses, claim: c.id });
+    var nb = c.st === 'a' ? checkBadges() : [];
+    if (c.key === 'study') S.run = null;
     save(); closeModal(); render();
     if (c.st === 'a') {
-      celebrate(c.stars);
+      celebrate(c.stars, null, praise(c), nb);
       setTimeout(function () { toast(T('اتحسبت: ', 'Counted: ') + nm(c), function () { undoClaim(c.id); }); }, 300);
     } else toast(T('اتبعتت للمشرف. النجوم بتتحسب بعد الموافقة.', 'Sent for approval. Stars are added once approved.'));
+    if (c.key === 'study' && S.breaks.on) setTimeout(function () { if (!M) breakOffer(); }, c.st === 'a' ? (RM.matches ? 2600 : 3300) + (nb.length ? 1000 : 0) : 900);
   }
   function undoClaim(id) {
     S.claims = S.claims.filter(function (c) { return c.id !== id; });
@@ -610,23 +868,24 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     c.st = st; c.dec = Date.now(); c.seen = false;
     if (extra) Object.assign(c, extra);
     if (st === 'a' && c.surah) S.quran.push({ id: uid(), day: c.day, surah: c.surah, verses: c.verses, claim: c.id });
+    var nb = st === 'a' ? checkBadges() : [];
     save(); closeModal(); render();
-    if (st === 'a') celebrate(c.stars, T('اتحسبت لـ', 'Added for ') + person());
+    if (st === 'a') celebrate(c.stars, T('اتحسبت لـ', 'Added for ') + person(), null, nb);
     else toast(T('تمام، ما اتحسبتش.', 'OK, not counted.'));
   }
   function askReward(r) {
     modal(function (m) {
       m.appendChild(badge(r.icon, r.hue)).classList.add('big');
       m.appendChild(el('h3', 'c', nm(r)));
-      m.appendChild(el('p', 'muted c', (S.approval ? T('طلب المكافأة دي مقابل ', 'Ask for this reward for ') : T('استبدال المكافأة دي بـ ', 'Redeem this reward for ')) + starsTxt(r.cost) + '?'));
+      m.appendChild(el('p', 'muted c', (G.approval ? T('طلب المكافأة دي مقابل ', 'Ask for this reward for ') : T('استبدال المكافأة دي بـ ', 'Redeem this reward for ')) + starsTxt(r.cost) + '?'));
       var row = el('div', 'row');
-      row.appendChild(btn('b pri', S.approval ? T('ابعت الطلب', 'Send the request') : T('استبدال', 'Redeem'), function () {
+      row.appendChild(btn('b pri', G.approval ? T(GN('ابعت الطلب', 'ابعتي الطلب'), 'Send the request') : T('استبدال', 'Redeem'), function () {
         if (free() < r.cost) return closeModal();
-        var q = { id: uid(), rid: r.id, key: r.key || '', name: r.name || '', icon: r.icon, hue: r.hue, cost: r.cost, day: dkey(), at: Date.now(), st: S.approval ? 'p' : 'g', seen: !S.approval };
+        var q = { id: uid(), rid: r.id, key: r.key || '', name: r.name || '', icon: r.icon, hue: r.hue, type: r.type || '', cost: r.cost, day: dkey(), at: Date.now(), st: G.approval ? 'p' : 'g', seen: !G.approval };
         S.reqs.push(q);
         if (q.st === 'g' && S.goal === r.id) S.goal = null;
         save(); closeModal(); render();
-        if (q.st === 'g') celebrate(0, T('استمتع: ', 'Enjoy: ') + nm(q));
+        if (q.st === 'g') celebrate(0, T(GN('استمتع: ', 'استمتعي: '), 'Enjoy: ') + nm(q));
         else toast(T('الطلب اتبعت للمشرف.', 'Request sent for approval.'));
       }, 'check'));
       row.appendChild(btn('b', T('مش دلوقتي', 'Not now'), closeModal));
@@ -637,17 +896,18 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     q.st = st; q.dec = Date.now(); q.seen = false;
     if (st === 'g' && S.goal === q.rid) S.goal = null;
     save(); render();
-    if (st === 'g') celebrate(0, T('اتخصم ', '') + starsTxt(q.cost) + T('. استمتع!', ' spent. Enjoy!'));
+    if (st === 'g') celebrate(0, T('اتخصم ', '') + starsTxt(q.cost) + T('. المكافأة جاهزة.', ' spent. The reward is on.'));
     else toast(T('تمام، الطلب اتلغى والنجوم رجعت.', 'OK, request declined and stars kept.'));
   }
 
   /* ---------- sheets for study minutes and Quran ---------- */
-  function studySheet(t) {
-    var min = 30;
+  function studySheet(t, timed) {
+    var min = timed || 30, opts = [[15, '15'], [30, '30'], [45, '45'], [60, '60'], [90, '90']];
+    if (timed && [15, 30, 45, 60, 90].indexOf(timed) < 0) { opts.push([timed, String(timed)]); opts.sort(function (a, b) { return a[0] - b[0]; }); if (opts.length > 5) opts = opts.filter(function (o) { return o[0] === timed || o[0] !== 90; }); }
     modal(function (m) {
       m.appendChild(el('h3', '', T('المذاكرة كانت قد إيه؟', 'How long was the study session?')));
-      m.appendChild(seg([[15, '15'], [30, '30'], [45, '45'], [60, '60'], [90, '90']].map(function (x) { return [x[0], x[1] + T(' د', ' min')]; }), min, function (v) { min = v; }, 'mins'));
-      m.appendChild(btn('b pri wide', S.approval ? T('ابعت للموافقة', 'Send for approval') : T('سجّل', 'Save'), function () { markDone(t, { min: min }); }, 'check'));
+      m.appendChild(seg(opts.map(function (x) { return [x[0], x[1] + T(' د', ' min')]; }), min, function (v) { min = v; }, 'mins'));
+      m.appendChild(btn('b pri wide', G.approval ? T(GN('ابعت للموافقة', 'ابعتي للموافقة'), 'Send for approval') : T(GN('سجّل', 'سجّلي'), 'Save'), function () { markDone(t, { min: min }); }, 'check'));
     });
   }
   function quranSheet(o) {   // o.task: user marks Quran done · o.claim: supervisor approves · neither: record only (no stars)
@@ -655,7 +915,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     modal(function (m) {
       m.appendChild(el('h3', '', c ? T('مراجعة الحفظ قبل الموافقة', 'Check the memorizing before approving') : T('اتحفظ إيه؟', 'What was memorized?')));
       var sel = el('select', 'sel'); sel.setAttribute('aria-label', T('السورة', 'Surah'));
-      var o0 = el('option', '', T('اختار السورة', 'Choose a surah')); o0.value = ''; sel.appendChild(o0);
+      var o0 = el('option', '', T(GN('اختار السورة', 'اختاري السورة'), 'Choose a surah')); o0.value = ''; sel.appendChild(o0);
       for (var i = 1; i <= 114; i++) { var op = el('option', '', i + ' · ' + surName(i) + ' (' + AYAT[i - 1] + ')'); op.value = i; if (i === sur) op.selected = true; sel.appendChild(op); }
       var st, go;
       sel.onchange = function () { sur = +sel.value || 0; var mx = sur ? AYAT[sur - 1] : 286; if (vs > mx) vs = mx; rebuild(); go.disabled = !sur; };
@@ -663,12 +923,12 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var holder = el('div');
       function rebuild() { clear(holder); st = stepper(vs, 1, sur ? AYAT[sur - 1] : 286, 1, function (v) { vs = v; }, T('عدد الآيات', 'Number of verses')); holder.appendChild(field(T('عدد الآيات', 'Number of verses'), st)); }
       rebuild(); m.appendChild(holder);
-      var label = c ? T('وافق', 'Approve') + ' (+' + c.stars + ')' : o.task ? (S.approval ? T('ابعت للموافقة', 'Send for approval') : T('سجّل', 'Save')) : T('سجّل الحفظ', 'Record');
+      var label = c ? T('موافقة', 'Approve') + ' (+' + c.stars + ')' : o.task ? (G.approval ? T(GN('ابعت للموافقة', 'ابعتي للموافقة'), 'Send for approval') : T(GN('سجّل', 'سجّلي'), 'Save')) : T('تسجيل الحفظ', 'Record');
       go = btn('b pri wide', label, function () {
         if (!sur) return;
-        if (c) decide(c, 'a', { surah: sur, verses: vs });
+        if (c) decide(c, 'a', Object.assign({ surah: sur, verses: vs }, o.note || {}));
         else if (o.task) markDone(o.task, { surah: sur, verses: vs });
-        else { S.quran.push({ id: uid(), day: dkey(), surah: sur, verses: vs }); save(); closeModal(); render(); toast(T('اتسجّل الحفظ.', 'Memorizing recorded.')); }
+        else { S.quran.push({ id: uid(), day: dkey(), surah: sur, verses: vs }); var nb = checkBadges(); save(); closeModal(); render(); if (nb.length) celebrate(0, T('وسام جديد', 'New badge'), null, nb); else toast(T('اتسجّل الحفظ.', 'Memorizing recorded.')); }
       }, 'check');
       go.disabled = !sur; go.setAttribute('data-act', 'quran-ok');
       m.appendChild(go);
@@ -680,19 +940,25 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   /* ---------- screens ---------- */
   function newsCard(v) {
     var items = [];
-    S.claims.forEach(function (c) { if (c.st !== 'p' && !c.seen) items.push({ o: c, t: c.st === 'a' ? T('اتوافق على ', 'Approved: ') + nm(c) : T('ما اتوافقش على ', 'Not approved: ') + nm(c) + T('. المهمة متاحة تاني.', '. The task is open again.'), ok: c.st === 'a', n: c.st === 'a' ? '+' + c.stars : null }); });
+    S.claims.forEach(function (c) { if (c.st !== 'p' && !c.seen) items.push({ o: c, t: c.st === 'a' ? T('اتوافق على ', 'Approved: ') + nm(c) : T('ما اتوافقش على ', 'Not approved: ') + nm(c) + T('. المهمة متاحة تاني.', '. The task is open again.'), ok: c.st === 'a', n: c.st === 'a' ? '+' + c.stars : null, sub: c.st === 'a' ? praise(c) : '', note: c.note }); });
+    Object.keys(S.badges).forEach(function (id) { var b = S.badges[id]; if (!b.seen) items.push({ o: b, t: T('وسام جديد: ', 'New badge: ') + badgeName(id), ok: true, medal: true }); });
     S.reqs.forEach(function (r) { if (r.st !== 'p' && !r.seen) items.push({ o: r, t: r.st === 'g' ? T('المكافأة جاهزة: ', 'Reward approved: ') + nm(r) : T('المكافأة اتأجلت: ', 'Reward postponed: ') + nm(r), ok: r.st === 'g' }); });
     if (!items.length) return;
     var card = el('section', 'news'); card.setAttribute('aria-live', 'polite');
-    card.appendChild(el('h3', '', T('أخبار من المشرف', 'News from your supervisor')));
-    items.slice(0, 5).forEach(function (x) { var li = el('div', 'nl ' + (x.ok ? 'ok' : 'no')); li.appendChild(icon(x.ok ? 'check' : 'hourglass')); li.appendChild(el('span', '', x.t)); if (x.n) li.appendChild(starNum(x.n)); card.appendChild(li); });
+    card.appendChild(el('h3', '', T('أخبار جديدة', 'News')));
+    items.slice(0, 6).forEach(function (x) {
+      var li = el('div', 'nl ' + (x.ok ? 'ok' : 'no')); li.appendChild(icon(x.medal ? 'medal' : x.ok ? 'check' : 'hourglass'));
+      var tx = el('div', 'nt'); tx.appendChild(el('span', '', x.t)); if (x.sub) tx.appendChild(el('small', 'muted', x.sub));
+      if (x.note) { var q = el('p', 'snote'); q.appendChild(el('b', '', T('كلمة من المشرف: ', 'From your supervisor: '))); q.appendChild(el('bdi', '', x.note)); tx.appendChild(q); }
+      li.appendChild(tx); if (x.n) li.appendChild(starNum(x.n)); card.appendChild(li);
+    });
     card.appendChild(btn('b pri sm', T('تمام', 'Got it'), function () { items.forEach(function (x) { x.o.seen = true; }); save(); render(); }));
     v.appendChild(card);
   }
   function hero(v) {
     var h = el('section', 'hero');
     var top = el('div', 'htop');
-    var g = el('div', 'greet'); g.appendChild(el('span', 'hi', T('أهلاً يا ', 'Hi, ') + person())); g.appendChild(el('small', '', T('كل مهمة بتخلصها بتجيب نجوم.', 'Every task you finish earns stars.')));
+    var g = el('div', 'greet'); g.appendChild(el('span', 'hi', T('أهلاً يا ', 'Hi, ') + person())); g.appendChild(el('small', '', T(GN('كل مهمة بتخلصها بتجيب نجوم.', 'كل مهمة بتخلصيها بتجيب نجوم.'), 'Every task you finish earns stars.')));
     top.appendChild(g);
     var bal = el('div', 'bal'); bal.appendChild(icon('star', 'st', true)); bal.appendChild(el('b', '', String(balance()))); bal.appendChild(el('small', '', T('نجمة', 'stars')));
     top.appendChild(bal); h.appendChild(top);
@@ -708,7 +974,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var gv = Math.max(0, Math.min(f, goal.cost)); gl.appendChild(el('small', 'muted', T(gv + ' من ' + goal.cost, gv + ' of ' + goal.cost)));
       h.appendChild(gl);
     } else {
-      h.appendChild(btn('b sm goalbtn', T('اختار هدف من المكافآت', 'Pick a goal from the rewards'), function () { tab = 'rewards'; render(); }, 'target'));
+      h.appendChild(btn('b sm goalbtn', T(GN('اختار هدف من المكافآت', 'اختاري هدف من المكافآت'), 'Pick a goal from the rewards'), function () { tab = 'rewards'; render(); }, 'target'));
     }
     var sk = streak(), s = el('div', 'streak'); s.appendChild(icon('flame'));
     var stx = el('span', ''); stx.appendChild(el('b', '', T('السلسلة: ', 'Streak: ') + daysTxt(sk))); stx.appendChild(el('small', '', T('يوم واحد فايت في الأسبوع مش بيكسرها.', 'One missed day a week will not break it.')));
@@ -720,7 +986,8 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     var card = el('div', 'task' + (st === 'a' ? ' done' : st === 'p' ? ' wait' : '')); card.setAttribute('data-task', t.id);
     card.appendChild(badge(t.icon, t.hue));
     var tx = el('div', 'tx'); tx.appendChild(bdi(nm(t), 'tn'));
-    var meta = el('div', 'meta'); meta.appendChild(starNum('+' + t.stars));
+    var meta = el('div', 'meta'); meta.appendChild(t.stars > 0 ? starNum('+' + t.stars) : el('span', 'praise', T('تشجيع', 'Praise')));
+    if (t.freq === 'w') meta.appendChild(el('span', 'wk', T('أسبوعي', 'Weekly')));
     if (st === 'a') meta.appendChild(el('span', 'ok', T('اتحسبت', 'Counted') + (lc.min ? ' · ' + minTxt(lc.min) : '') + (lc.surah ? ' · ' + surName(lc.surah) : '')));
     else if (st === 'r') meta.appendChild(el('span', 'no', T('ما اتوافقش المرة دي', 'Not approved this time')));
     tx.appendChild(meta); card.appendChild(tx);
@@ -729,42 +996,166 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     else { var b = btn('b pri done-btn', T('خلصت', 'Done'), function () { doneTap(t); }, 'check'); b.setAttribute('data-act', 'done'); card.appendChild(b); }
     return card;
   }
+  function miniCard(t) {   // compact tile: the whole tile is the «done» button
+    var lc = lastClaim(t), st = lc ? lc.st : null;
+    var b = el('button', 'mini' + (st === 'a' ? ' done' : st === 'p' ? ' wait' : '')); b.type = 'button'; b.setAttribute('data-task', t.id);
+    b.appendChild(badge(t.icon, t.hue));
+    var tx = el('span', 'tx'); tx.appendChild(bdi(nm(t), 'tn'));
+    tx.appendChild(t.stars > 0 ? starNum('+' + t.stars) : el('span', 'praise', T('تشجيع', 'Praise'))); b.appendChild(tx);
+    var mk = el('span', 'mk'); mk.appendChild(icon(st === 'a' ? 'check' : st === 'p' ? 'hourglass' : 'plus')); b.appendChild(mk);
+    if (st === 'a' || st === 'p') { b.disabled = true; b.setAttribute('aria-label', nm(t) + ' · ' + (st === 'a' ? T('اتحسبت', 'Counted') : T('في الانتظار', 'Waiting'))); }
+    else { b.setAttribute('data-act', 'done'); b.setAttribute('aria-label', nm(t) + ' · ' + T('خلصت', 'Done')); b.onclick = function () { doneTap(t); }; }
+    return b;
+  }
   function tasksView(v) {
     newsCard(v); hero(v);
-    var daily = S.tasks.filter(function (t) { return t.on && t.freq === 'd'; }), weekly = S.tasks.filter(function (t) { return t.on && t.freq === 'w'; });
-    var dh = el('div', 'sh'); dh.appendChild(el('h2', '', T('مهام النهارده', "Today's tasks"))); dh.appendChild(el('span', 'muted small', wday(dkey()) + ' ' + dshow(dkey()))); v.appendChild(dh);
-    if (!daily.length) v.appendChild(el('p', 'muted', T('مفيش مهام يومية. ضيف من الإعدادات.', 'No daily tasks yet. Add some in Settings.')));
-    var allDone = daily.length > 0;
-    daily.forEach(function (t) { var lc = lastClaim(t); if (!lc || lc.st !== 'a') allDone = false; v.appendChild(taskCard(t)); });
-    if (allDone) { var w = el('p', 'win'); w.appendChild(icon('trophy')); w.appendChild(el('span', '', T('كل مهام النهارده خلصت. عاش!', "All of today's tasks are done. Great work!"))); v.appendChild(w); }
-    if (weekly.length) {
-      var wh = el('div', 'sh'); wh.appendChild(el('h2', '', T('مهام الأسبوع', "This week's tasks"))); wh.appendChild(el('span', 'muted small', T('مرة في الأسبوع', 'Once a week'))); v.appendChild(wh);
-      weekly.forEach(function (t) { v.appendChild(taskCard(t)); });
+    var pb = btn('b sendp wide', T(GN('ابعت تقدّمي لبابا وماما', 'ابعتي تقدّمي لبابا وماما'), 'Send my progress to Mum and Dad'), function () { progressSheet(weekStart(dkey())); }, 'send'); pb.setAttribute('data-act', 'progress'); pb.style.marginTop = '0'; v.appendChild(pb);
+    var day = el('p', 'today'); day.appendChild(icon('calendar')); day.appendChild(el('span', '', wday(dkey()) + ' ' + dshow(dkey()))); v.appendChild(day);
+    var any = false;
+    GROUPS.forEach(function (g) {
+      var list = S.tasks.filter(function (t) { return t.on && grpOf(t) === g[0]; });
+      list.sort(function (a, b) { return (a.freq === 'w') - (b.freq === 'w'); });
+      if (!list.length && !(g[0] === 'move' && S.breaks.on)) return;
+      any = true;
+      var sec = el('section', 'grp g-' + g[0]); sec.setAttribute('data-grp', g[0]);
+      var gh = el('div', 'gh'); var gi = el('span', 'gic'); gi.appendChild(icon(g[3])); gh.appendChild(gi); gh.appendChild(el('h2', '', T(g[1], g[2])));
+      var n = list.filter(function (t) { var lc = lastClaim(t); return lc && lc.st === 'a'; }).length;
+      if (list.length) gh.appendChild(el('span', 'muted small gcount', T(n + ' من ' + list.length, n + ' of ' + list.length)));
+      sec.appendChild(gh);
+      if (g[0] === 'move' && S.breaks.on) moveCard(sec);
+      var box = el('div', g[0] === 'help' ? 'minis' : 'cards');
+      list.forEach(function (t) { box.appendChild(g[0] === 'help' ? miniCard(t) : taskCard(t)); });
+      if (list.length) sec.appendChild(box);
+      v.appendChild(sec);
+    });
+    if (!any) v.appendChild(el('p', 'muted', T('مفيش مهام. الإضافة من الإعدادات.', 'No tasks yet. Add some in Settings.')));
+  }
+
+  /* ---------- movement breaks + study timer ---------- */
+  var brkT = null;
+  function fmt(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + pad(sec % 60); }
+  function movesToday() { var k = dkey(); return S.moved.filter(function (m) { return m.d === k; }); }
+  function breakStarsLeft() { return Math.max(0, BREAK_CAP - sum(movesToday(), function (m) { return m.stars; })); }
+  function moveCard(sec) {
+    var c = el('div', 'mvcard');
+    if (S.run) {
+      var el1 = el('div', 'runrow');
+      var cl = el('b', 'runclock', fmt((Date.now() - S.run.start) / 1000)); cl.id = 'st-el'; el1.appendChild(cl);
+      var nx = el('span', 'muted small', ''); nx.id = 'st-nx'; el1.appendChild(nx);
+      c.appendChild(el('p', 'mvh', T(GN('بتذاكر دلوقتي', 'بتذاكري دلوقتي'), 'Studying now'))); c.appendChild(el1);
+      var row = el('div', 'row');
+      var f = btn('b pri', T('خلصت المذاكرة', 'Finished studying'), finishStudy, 'check'); f.setAttribute('data-act', 'study-stop'); row.appendChild(f);
+      var b = btn('b', T('استراحة', 'Break'), function () { S.run.next = Date.now() + S.breaks.every * 60000; save(); breakSheet(); }, 'run'); b.setAttribute('data-act', 'break'); row.appendChild(b);
+      c.appendChild(row);
+      tickStudy();
+    } else {
+      c.appendChild(el('p', 'mvh', T('استراحة حركة', 'Movement break')));
+      c.appendChild(el('p', 'muted small', T('دقيقة حركة بترجّع التركيز. ', 'A minute of moving brings focus back. ') + T('نجوم الاستراحات النهارده: ', "Break stars left today: ") + breakStarsLeft() + T(' من ', ' of ') + BREAK_CAP));
+      var row2 = el('div', 'row');
+      var s1 = btn('b pri', T('مذاكرة بالوقت', 'Timed study'), function () { S.run = { start: Date.now(), next: Date.now() + S.breaks.every * 60000 }; save(); render(); }, 'clock'); s1.setAttribute('data-act', 'study-start'); row2.appendChild(s1);
+      var b2 = btn('b', T('استراحة', 'Break'), function () { breakSheet(); }, 'run'); b2.setAttribute('data-act', 'break'); row2.appendChild(b2);
+      c.appendChild(row2);
+      c.appendChild(el('p', 'muted small', T('في المذاكرة بالوقت، الاستراحة بتطلع كل ', 'During a timed study a break comes up every ') + S.breaks.every + T(' دقيقة.', ' minutes.')));
     }
+    sec.appendChild(c);
+  }
+  function tickStudy() {
+    if (!S.run) return;
+    var now = Date.now(), a = document.getElementById('st-el'), b = document.getElementById('st-nx');
+    if (a) a.textContent = fmt((now - S.run.start) / 1000);
+    if (b) b.textContent = T('الاستراحة الجاية بعد ', 'Next break in ') + fmt((S.run.next - now) / 1000);
+    if (S.breaks.on && now >= S.run.next && !M && !document.hidden) { S.run.next = now + S.breaks.every * 60000; save(); breakSheet(); }
+  }
+  function finishStudy() {
+    var mins = Math.max(5, Math.round((Date.now() - S.run.start) / 60000 / 5) * 5), t = S.tasks.filter(function (x) { return x.key === 'study' && x.on; })[0];
+    S.run = null; save();
+    var lc = t && lastClaim(t);
+    if (t && (!lc || lc.st === 'r')) studySheet(t, mins);
+    else { render(); toast(T(GN('ذاكرت ', 'ذاكرتي '), 'You studied ') + minTxt(mins) + T('. عاش!', '. Well done!')); }
+  }
+  function breakOffer() {
+    modal(function (m) {
+      var ic = el('span', 'tic big h2'); ic.appendChild(icon('run')); m.appendChild(ic);
+      m.appendChild(el('h3', 'c', T('نعمل استراحة حركة؟', 'Time for a movement break?')));
+      m.appendChild(el('p', 'muted c', T('دقيقة حركة بعد المذاكرة بتنشّط الجسم والدماغ.', 'A minute of moving after studying wakes up body and brain.')));
+      var row = el('div', 'row');
+      var y = btn('b pri', T('يلا', "Let's go"), function () { breakSheet(); }, 'run'); y.setAttribute('data-act', 'break-yes'); row.appendChild(y);
+      row.appendChild(btn('b', T('بعدين', 'Later'), closeModal));
+      m.appendChild(row);
+    });
+  }
+  var CHEER = [['الدم اتحرك والتركيز رجع. يلا نكمل!', 'Blood is moving and focus is back. On we go!'], ['حركة حلوة! المذاكرة هتبقى أسهل دلوقتي.', 'Nice move! Studying will feel easier now.'], ['جسم نشيط ودماغ صاحية. برافو!', 'Active body, awake brain. Bravo!']];
+  function breakSheet(prevId) {
+    var list = S.moves.filter(function (x) { return x.on !== false; }); if (!list.length) list = defMoves();
+    var pool = list.length > 1 ? list.filter(function (x) { return x.id !== prevId; }) : list;
+    var mv = pool[Math.floor(Math.random() * pool.length)], left = mv.secs;
+    modal(function (m) {
+      m.classList.add('brk'); m.setAttribute('data-move', mv.id);
+      var top = el('div', 'bhead'); var ic = el('span', 'tic h2'); ic.appendChild(icon('run')); top.appendChild(ic); top.appendChild(el('h3', '', T('استراحة حركة', 'Movement break'))); m.appendChild(top);
+      m.appendChild(bdi(mvName(mv), 'mvtxt'));
+      var clock = el('div', 'bclock', fmt(left)); clock.setAttribute('role', 'timer'); clock.setAttribute('aria-label', T('العد التنازلي', 'Countdown')); m.appendChild(clock);
+      var sub = el('p', 'bsub', T('أمان: في مكان فاضي، من غير جري.', 'Safety: a clear space, no running.')); sub.setAttribute('aria-live', 'polite'); m.appendChild(sub);
+      var go = btn('b pri wide', T('يلا نبدأ', 'Start'), function () {
+        go.hidden = true; clock.classList.add('on');
+        brkT = setInterval(function () {
+          left--; clock.textContent = fmt(left);
+          if (mv.half && left === Math.floor(mv.secs / 2)) sub.textContent = T('بدّل الرجل!', 'Switch legs!');
+          if (left <= 0) { clearInterval(brkT); brkT = null; clock.classList.remove('on'); clock.classList.add('fin'); sub.textContent = T('الوقت خلص!', "Time's up!"); fin.hidden = false; try { fin.focus(); } catch (e) { } }
+        }, 1000);
+      }, 'play'); go.setAttribute('data-act', 'break-start');
+      var fin = btn('b pri wide', T('خلصت!', 'Done!'), function () {
+        var st = breakStarsLeft() > 0 ? 1 : 0;
+        S.moved.push({ id: uid(), d: dkey(), at: Date.now(), mv: mv.key || mv.id, stars: st });
+        save(); closeModal(); render();
+        var ch = CHEER[Math.floor(Math.random() * CHEER.length)];
+        celebrate(st, T(ch[0], ch[1]), st ? null : T('نجوم الاستراحات خلصت النهارده، بس الحركة لسه مفيدة.', 'No more break stars today, but moving still helps.'));
+      }, 'check');
+      fin.hidden = true; fin.setAttribute('data-act', 'break-done');
+      m.appendChild(go); m.appendChild(fin);
+      var row = el('div', 'row');
+      row.appendChild(btn('b ghost', T('حركة تانية', 'Another one'), function () { breakSheet(mv.id); }, 'refresh'));
+      row.appendChild(btn('b ghost', T('مش دلوقتي', 'Not now'), closeModal));
+      m.appendChild(row);
+    });
+  }
+  function badgesSection(v) {
+    var n = Object.keys(S.badges).length;
+    var h = el('div', 'sh'); h.appendChild(el('h2', '', T('أوسمتي', 'My badges'))); h.appendChild(el('span', 'muted small', T(n + ' من ' + BADGES.length, n + ' of ' + BADGES.length))); v.appendChild(h);
+    v.appendChild(el('p', 'muted small', T('الأوسمة ما بتتشتريش بالنجوم. بتيجي من المجهود نفسه.', 'Badges are not bought with stars. They come from the effort itself.')));
+    var g = el('div', 'badges');
+    BADGES.slice().sort(function (a, b) { return (S.badges[b[0]] ? 1 : 0) - (S.badges[a[0]] ? 1 : 0); }).forEach(function (b) {
+      var got = S.badges[b[0]], c = el('div', 'bdg' + (got ? ' on' : '')); c.setAttribute('data-badge', b[0]);
+      var m = el('span', 'md'); m.appendChild(icon(got ? b[1] : 'lock')); c.appendChild(m);
+      c.appendChild(el('b', '', T(b[2], b[3])));
+      c.appendChild(el('small', got ? 'bd' : '', got ? dshow(got.d) : T(b[4], b[5])));
+      g.appendChild(c);
+    });
+    v.appendChild(g);
   }
   function rewardsView(v) {
     var f = free();
+    badgesSection(v);
     var h = el('div', 'sh'); h.appendChild(el('h2', '', T('المكافآت', 'Rewards'))); h.appendChild(starNum(balance(), 'lg')); v.appendChild(h);
-    v.appendChild(el('p', 'muted', S.approval ? T('لما النجوم تكفي، اطلب المكافأة والمشرف يوافق.', 'When the stars cover a reward, ask for it and your supervisor approves.') : T('لما النجوم تكفي، استبدلها بالمكافأة.', 'When the stars cover a reward, redeem it.')));
+    v.appendChild(el('p', 'muted', G.approval ? T(GN('لما النجوم تكفي، اطلب المكافأة والمشرف يوافق.', 'لما النجوم تكفي، اطلبي المكافأة والمشرف يوافق.'), 'When the stars cover a reward, ask for it and your supervisor approves.') : T(GN('لما النجوم تكفي، استبدلها بالمكافأة.', 'لما النجوم تكفي، استبدليها بالمكافأة.'), 'When the stars cover a reward, redeem it.')));
     if (held() > 0) v.appendChild(el('p', 'note', T('محجوز لطلبات مستنية: ', 'Held for pending requests: ') + starsTxt(held())));
-    if (!S.rewards.length) v.appendChild(el('p', 'muted', T('مفيش مكافآت لسه. ضيف من الإعدادات.', 'No rewards yet. Add some in Settings.')));
+    if (!S.rewards.length) v.appendChild(el('p', 'muted', T('مفيش مكافآت لسه. الإضافة من الإعدادات.', 'No rewards yet. Add some in Settings.')));
     S.rewards.forEach(function (r) {
       var pend = S.reqs.some(function (q) { return q.rid === r.id && q.st === 'p'; }), isGoal = S.goal === r.id;
       var card = el('div', 'rw' + (isGoal ? ' goal-on' : '')); card.setAttribute('data-reward', r.id);
       var top = el('div', 'rtop'); top.appendChild(badge(r.icon, r.hue));
-      var tx = el('div', 'tx'); tx.appendChild(bdi(nm(r), 'tn')); tx.appendChild(starNum(r.cost)); top.appendChild(tx);
+      var tx = el('div', 'tx'); tx.appendChild(bdi(nm(r), 'tn')); var ml = el('div', 'meta'); ml.appendChild(starNum(r.cost)); var tc = typeChip(r.type); if (tc) ml.appendChild(tc); tx.appendChild(ml); top.appendChild(tx);
       var gb = btn('gbtn' + (isGoal ? ' on' : ''), isGoal ? T('هدفي', 'My goal') : T('هدف', 'Goal'), function () { S.goal = isGoal ? null : r.id; save(); render(); }, 'target');
       gb.setAttribute('aria-pressed', isGoal ? 'true' : 'false'); top.appendChild(gb);
       card.appendChild(top);
       var bot = el('div', 'rbot'), bar = el('div', 'pbar'), fill = el('i'); fill.style.width = Math.max(0, Math.min(100, f / r.cost * 100)) + '%'; bar.appendChild(fill); bot.appendChild(bar);
       if (pend) { var p = el('span', 'pill wait'); p.appendChild(icon('hourglass')); p.appendChild(el('span', '', T('في الانتظار', 'Waiting'))); bot.appendChild(p); }
-      else if (f >= r.cost) { var a = btn('b pri sm', S.approval ? T('اطلبها', 'Ask') : T('استبدال', 'Redeem'), function () { askReward(r); }, 'gift'); a.setAttribute('data-act', 'ask'); bot.appendChild(a); }
+      else if (f >= r.cost) { var a = btn('b pri sm', G.approval ? T(GN('اطلبها', 'اطلبيها'), 'Ask') : T('استبدال', 'Redeem'), function () { askReward(r); }, 'gift'); a.setAttribute('data-act', 'ask'); bot.appendChild(a); }
       else bot.appendChild(el('span', 'left', T('فاضل ', '') + (r.cost - f) + T('', ' to go')));
       card.appendChild(bot); v.appendChild(card);
     });
     var given = S.reqs.filter(function (q) { return q.st === 'g'; }).slice(-5).reverse();
     if (given.length) {
-      v.appendChild(el('h3', '', T('مكافآت خدتها', 'Rewards received')));
+      v.appendChild(el('h3', '', T(GN('مكافآت خدتها', 'مكافآت خدتيها'), 'Rewards received')));
       var ul = el('ul', 'log'); given.forEach(function (q) { var li = el('li'); li.appendChild(el('span', 'd', dshow(q.day))); li.appendChild(bdi(nm(q))); var mn = el('span', 'muted'); mn.appendChild(el('bdi', '', '−' + q.cost)).dir = 'ltr'; li.appendChild(mn); ul.appendChild(li); }); v.appendChild(ul);
     }
   }
@@ -776,7 +1167,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var s = el('div', 'stat' + (i === 0 ? ' main' : '')); s.appendChild(el('b', '', x[0])); s.appendChild(el('span', '', x[1])); g.appendChild(s);
     });
     v.appendChild(g);
-    if (!S.approval) v.appendChild(btn('b sm', T('سجّل حفظ قديم', 'Record earlier memorizing'), function () { quranSheet({}); }, 'plus'));
+    if (!G.approval) v.appendChild(btn('b sm', T(GN('سجّل حفظ قديم', 'سجّلي حفظ قديم'), 'Record earlier memorizing'), function () { quranSheet({}); }, 'plus'));
     if (!S.quran.length) { var e = el('div', 'empty'); e.appendChild(icon('quran')); e.appendChild(el('p', '', T('لسه مفيش حفظ متسجّل. لما مهمة «حفظ القرآن» تتحسب، السورة وعدد الآيات بيظهروا هنا.', 'Nothing recorded yet. When a «Quran memorizing» task is counted, the surah and verses show up here.'))); v.appendChild(e); return; }
     v.appendChild(el('h3', '', T('السور', 'Surahs')));
     Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).forEach(function (s) {
@@ -794,21 +1185,276 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     v.appendChild(ul);
   }
 
+  /* ---------- progress card: PNG drawn on a canvas, PDF written by hand (both offline, no libraries) ---------- */
+  var DL = null;   // claude.use('downloads') namespace when the page runs inside claude.ai; null in the standalone app
+  function anchorSave(name, blob) {
+    var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+  }
+  function deliver(name, blob, msg) {
+    var ok = T('الملف اتحفظ.', 'File saved.');
+    if (DL) return DL.save({ filename: name, data: blob }).then(function () { if (msg) msg.textContent = ok; }, function (e) {
+      if (e && e.code === 'declined') { if (msg) msg.textContent = T('الحفظ اتلغى.', 'Saving was cancelled.'); return; }
+      anchorSave(name, blob); if (msg) msg.textContent = T('لو الملف ما نزلش، بعض الصفحات بتمنع التنزيل.', 'If no file appeared, this page may block downloads.');
+    });
+    anchorSave(name, blob); if (msg) msg.textContent = T('اتحفظ في التنزيلات.', 'Saved to your downloads.');
+    return Promise.resolve();
+  }
+  function groupCounts(w) {
+    var c = { study: 0, quran: 0, help: 0, move: w.moves.length, min: w.tot.min, verses: w.tot.verses };
+    w.done.forEach(function (x) { var g = x.grp || grpOf(x); if (g === 'move') c.move++; else c[g] = (c[g] || 0) + 1; });
+    return c;
+  }
+  var TO = { dad: ['بابا، شوف أنا عملت إيه الأسبوع ده!', 'Dad, look what I did this week!'], mom: ['ماما، شوفي أنا عملت إيه الأسبوع ده!', 'Mum, look what I did this week!'], both: ['بابا وماما، شوفوا أنا عملت إيه الأسبوع ده!', 'Mum and Dad, look what I did this week!'] };
+  function drawCard(ws, to) {
+    var W = 1080, H = 1350, P = 64, rtl = G.lang !== 'en', w = weekData(ws), gc = groupCounts(w), we = addDays(ws, 6);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d'); x.direction = rtl ? 'rtl' : 'ltr'; x.textBaseline = 'alphabetic';
+    var F = '"Readex Pro", system-ui, sans-serif';
+    function X(v) { return rtl ? W - v : v; }
+    function font(sz, wt) { x.font = (wt || 400) + ' ' + sz + 'px ' + F; }
+    function txt(t, px, py, sz, wt, col, align) { font(sz, wt); x.fillStyle = col; x.textAlign = align || 'start'; x.fillText(t, px, py); }
+    function fit(t, maxW, sz, wt) { font(sz, wt); while (sz > 20 && x.measureText(t).width > maxW) { sz -= 2; font(sz, wt); } return sz; }
+    function rr(px, py, pw, ph, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + pw, py, px + pw, py + ph, r); x.arcTo(px + pw, py + ph, px, py + ph, r); x.arcTo(px, py + ph, px, py, r); x.arcTo(px, py, px + pw, py, r); x.closePath(); }
+    function ico(name, cx, cy, size, col, fill) {
+      x.save(); x.translate(cx - size / 2, cy - size / 2); x.scale(size / 24, size / 24);
+      x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 2; x.lineCap = 'round'; x.lineJoin = 'round';
+      (IC[name] || []).forEach(function (d) {
+        var p = new Path2D();
+        if (d[0] === 'p') p = new Path2D(d[1]);
+        else if (d[0] === 'c') p.arc(d[1], d[2], d[3], 0, Math.PI * 2);
+        else if (d[0] === 'r') { p = new Path2D(); var r0 = d[5]; p.moveTo(d[1] + r0, d[2]); p.arcTo(d[1] + d[3], d[2], d[1] + d[3], d[2] + d[4], r0); p.arcTo(d[1] + d[3], d[2] + d[4], d[1], d[2] + d[4], r0); p.arcTo(d[1], d[2] + d[4], d[1], d[2], r0); p.arcTo(d[1], d[2], d[1] + d[3], d[2], r0); p.closePath(); }
+        else { var pts = d[1].split(' ').map(Number); p.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) p.lineTo(pts[i], pts[i + 1]); p.closePath(); }
+        if (fill || d[4] === 'f') x.fill(p); else x.stroke(p);
+      });
+      x.restore();
+    }
+    // background and header band
+    x.fillStyle = '#F5F6FB'; x.fillRect(0, 0, W, H);
+    var gr = x.createLinearGradient(0, 0, W, 420); gr.addColorStop(0, '#4F46E5'); gr.addColorStop(1, '#7C3AED');
+    x.fillStyle = gr; rr(24, 24, W - 48, 400, 44); x.fill();
+    // avatar + name + dates
+    var avc = ['#2F64D8', '#7646D6', '#12895A', '#C9650A', '#C93A6E', '#0E8794'][(ROOT.profiles.indexOf(S) * 2) % 6];
+    x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(X(P + 60), 132, 60, 0, Math.PI * 2); x.fill();
+    txt(person().charAt(0), X(P + 60), 154, 60, 600, avc, 'center');
+    var nsz = fit(person(), 520, 64, 600); txt(person(), X(P + 148), 140, nsz, 600, '#fff');
+    font(32, 400); x.fillStyle = 'rgba(255,255,255,.85)'; x.textAlign = 'start';
+    x.fillText(T('الأسبوع من ', 'Week of ') + dshow(ws) + T(' لـ ', ' to ') + dshow(we), X(P + 148), 192);
+    // stars this week
+    ico('star', X(W - P - 70), 118, 92, '#FFD24D', true);
+    txt(String(w.tot.stars), X(W - P - 70), 230, 64, 600, '#fff', 'center');
+    txt(T('نجمة الأسبوع ده', 'stars this week'), X(W - P - 70), 270, 24, 400, 'rgba(255,255,255,.85)', 'center');
+    // greeting to Dad / Mum / both
+    var gsz = fit(T(TO[to][0], TO[to][1]), W - 2 * P - 40, 46, 600); txt(T(TO[to][0], TO[to][1]), X(P), 360, gsz, 600, '#fff');
+    // four group tiles
+    var tiles = [
+      ['notebook', '#2F64D8', T('مذاكرة', 'Study'), gc.study, minTxt(gc.min)],
+      ['quran', '#12895A', T('قرآن', 'Quran'), gc.quran, versesTxt(gc.verses)],
+      ['heart', '#C93A6E', T('مساعدة وخير', 'Helping and kindness'), gc.help, T('مرة', 'times')],
+      ['run', '#C9650A', T('حركة', 'Movement'), gc.move, T('استراحة', 'breaks')]
+    ];
+    var tw = (W - 2 * P - 24) / 2, th = 196;
+    tiles.forEach(function (t, i) {
+      var col = i % 2, row = Math.floor(i / 2), tx0 = rtl ? W - P - tw - col * (tw + 24) : P + col * (tw + 24), ty0 = 456 + row * (th + 24);
+      x.fillStyle = '#fff'; rr(tx0, ty0, tw, th, 32); x.fill(); x.strokeStyle = '#E3E6F0'; x.lineWidth = 2; x.stroke();
+      var sx = rtl ? tx0 + tw : tx0, dir = rtl ? -1 : 1;
+      x.fillStyle = t[1] + '22'; x.beginPath(); x.arc(sx + dir * 62, ty0 + 62, 38, 0, Math.PI * 2); x.fill();
+      ico(t[0], sx + dir * 62, ty0 + 62, 44, t[1]);
+      txt(t[2], sx + dir * 116, ty0 + 74, fit(t[2], tw - 140, 32, 600), 600, '#1C2140', rtl ? 'right' : 'left');
+      txt(String(t[3]), sx + dir * 34, ty0 + 166, 72, 600, t[1], rtl ? 'right' : 'left');
+      font(72, 600); var nw = x.measureText(String(t[3])).width;
+      txt(i === 0 ? T('مهمة · ', 'tasks · ') + t[4] : i === 1 ? T('مهمة · ', 'tasks · ') + t[4] : t[4], sx + dir * (50 + nw), ty0 + 160, 28, 400, '#5D6482', rtl ? 'right' : 'left');
+    });
+    // totals: verses memorized, streak
+    var y0 = 912, pw = (W - 2 * P - 24) / 2;
+    [[ 'quran', '#12895A', T('كل الحفظ: ', 'All memorized: ') + versesTxt(totalVerses())], ['flame', '#C9650A', T('السلسلة: ', 'Streak: ') + daysTxt(streak())]].forEach(function (pp, i) {
+      var px = rtl ? W - P - pw - i * (pw + 24) : P + i * (pw + 24);
+      x.fillStyle = '#ECEBFD'; rr(px, y0, pw, 84, 42); x.fill();
+      var sx = rtl ? px + pw : px, dir = rtl ? -1 : 1;
+      ico(pp[0], sx + dir * 48, y0 + 42, 36, pp[1]);
+      txt(pp[2], sx + dir * 84, y0 + 54, fit(pp[2], pw - 110, 30, 600), 600, '#1C2140', rtl ? 'right' : 'left');
+    });
+    // badges earned this week
+    var nb = Object.keys(S.badges).filter(function (k) { var d = S.badges[k].d; return d >= ws && d <= we; });
+    var y1 = 1040;
+    if (nb.length) {
+      txt(T('أوسمة جديدة:', 'New badges:'), X(P), y1 + 10, 30, 600, '#5D6482');
+      font(28, 600); var cx0 = P + (rtl ? 0 : 0), used = 0;
+      var lw = (function () { font(30, 600); return x.measureText(T('أوسمة جديدة:', 'New badges:')).width + 24; })();
+      used = lw;
+      nb.slice(0, 3).forEach(function (k) {
+        font(28, 600); var label = badgeName(k), bw = x.measureText(label).width + 84;
+        if (used + bw > W - 2 * P) return;
+        var bx = rtl ? W - P - used - bw : P + used;
+        x.fillStyle = '#FFF4D6'; rr(bx, y1 - 32, bw, 58, 29); x.fill();
+        ico('medal', rtl ? bx + bw - 34 : bx + 34, y1 - 3, 32, '#B07A00');
+        txt(label, rtl ? bx + bw - 62 : bx + 62, y1 + 8, 28, 600, '#7A5300', rtl ? 'right' : 'left');
+        used += bw + 14;
+      });
+    } else txt(T('كل يوم خطوة. الأسبوع الجاي أحسن كمان!', 'One step a day. Next week, even better!'), X(P), y1 + 10, 30, 600, '#5D6482');
+    // goal bar
+    var goal = S.goal && rewardById(S.goal), y2 = 1110;
+    if (goal) {
+      var f = Math.max(0, Math.min(free(), goal.cost));
+      txt(T('الهدف: ', 'Goal: ') + nm(goal), X(P), y2 + 10, fit(T('الهدف: ', 'Goal: ') + nm(goal), W - 2 * P - 220, 30, 600), 600, '#1C2140');
+      txt(T(f + ' من ' + goal.cost, f + ' of ' + goal.cost), X(W - P), y2 + 10, 28, 400, '#5D6482', rtl ? 'left' : 'right');
+      x.fillStyle = '#E3E6F0'; rr(P, y2 + 30, W - 2 * P, 22, 11); x.fill();
+      var bw2 = (W - 2 * P) * f / goal.cost;
+      if (bw2 > 0) { x.fillStyle = '#F5A00B'; rr(rtl ? W - P - bw2 : P, y2 + 30, Math.max(22, bw2), 22, 11); x.fill(); }
+    }
+    // proud line + footer
+    var proud = T(GN('وأنا فخور باللي عملته!', 'وأنا فخورة باللي عملته!'), "And I'm proud of what I did!");
+    txt(proud, W / 2, 1246, fit(proud, W - 2 * P, 44, 600), 600, '#4F46E5', 'center');
+    txt(title() + ' · ' + dshow(dkey()), W / 2, 1306, 26, 400, '#8A90A8', 'center');
+    return cv;
+  }
+  function pdfFromJpeg(bytes, iw, ih) {   // one A5 page with the card image, fitted
+    var pw = 419.53, ph = 595.28, m = 24, sw = pw - 2 * m, sh = sw * ih / iw;
+    if (sh > ph - 2 * m) { sh = ph - 2 * m; sw = sh * iw / ih; }
+    var ox = (pw - sw) / 2, oy = (ph - sh) / 2, enc = new TextEncoder(), parts = [], off = 0, xref = [];
+    function add(p) { var u = typeof p === 'string' ? enc.encode(p) : p; parts.push(u); off += u.length; }
+    var content = 'q ' + sw.toFixed(2) + ' 0 0 ' + sh.toFixed(2) + ' ' + ox.toFixed(2) + ' ' + oy.toFixed(2) + ' cm /Im0 Do Q';
+    add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    xref[1] = off; add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    xref[2] = off; add('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    xref[3] = off; add('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    xref[4] = off; add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + iw + ' /Height ' + ih + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n'); add(bytes); add('\nendstream\nendobj\n');
+    xref[5] = off; add('5 0 obj\n<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+    var xo = off, t = 'xref\n0 6\n0000000000 65535 f \n';
+    for (var i = 1; i <= 5; i++) t += ('0000000000' + xref[i]).slice(-10) + ' 00000 n \n';
+    add(t + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function b64bytes(dataUrl) { var b = atob(dataUrl.split(',')[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function fontsReady() {
+    var f = document.fonts; if (!f || !f.load) return Promise.resolve();
+    return Promise.all([f.load('400 32px "Readex Pro"', 'نص Text 123'), f.load('600 32px "Readex Pro"', 'نص Text 123')]).then(function () { return f.ready; }, function () { });
+  }
+  function progressSheet(ws) {
+    modal(function (m) {
+      m.appendChild(el('h3', '', T(GN('تبعت تقدّمك لمين؟', 'تبعتي تقدّمك لمين؟'), 'Who should see your progress?')));
+      m.appendChild(el('p', 'muted small', T('بتطلع صورة فيها نجوم الأسبوع والمهام والحفظ والأوسمة.', 'A picture with this week\'s stars, tasks, Quran and badges.')));
+      var l = el('div', 'plist');
+      [['dad', T('لبابا', 'To Dad')], ['mom', T('لماما', 'To Mum')], ['both', T('لبابا وماما', 'To Mum and Dad')]].forEach(function (o) {
+        var b = btn('prow', null, function () { cardPreview(ws, o[0]); }, 'send'); b.appendChild(el('span', 'tn', o[1])); b.setAttribute('data-to', o[0]); l.appendChild(b);
+      });
+      m.appendChild(l);
+    });
+  }
+  function cardPreview(ws, to) {
+    fontsReady().then(function () {
+      var cv = drawCard(ws, to), url = cv.toDataURL('image/png'), base = 'progress-' + ws + '-' + (ROOT.profiles.indexOf(S) + 1);
+      window.STAdam._card = { url: url, to: to, w: cv.width, h: cv.height };
+      modal(function (m) {
+        m.classList.add('cardsheet');
+        var img = el('img', 'cardimg'); img.src = url; img.alt = T('بطاقة التقدّم', 'Progress card'); m.appendChild(img);
+        var msg = el('p', 'muted small c'); msg.setAttribute('role', 'status');
+        function pngBlob() { return new Promise(function (res) { cv.toBlob(function (bl) { res(bl); }, 'image/png'); }); }
+        var row = el('div', 'exp');
+        var file0 = null; try { file0 = new File([new Uint8Array(1)], 'x.png', { type: 'image/png' }); } catch (e) { }
+        if (navigator.canShare && file0 && navigator.canShare({ files: [file0] })) {
+          var sh = btn('b pri', T('مشاركة (واتساب وغيره)', 'Share (WhatsApp and more)'), function () {
+            pngBlob().then(function (bl) {
+              var f = new File([bl], base + '.png', { type: 'image/png' });
+              return navigator.share({ files: [f], title: title(), text: T(TO[to][0], TO[to][1]) }).then(function () { msg.textContent = T('اتبعتت!', 'Sent!'); });
+            }).catch(function (e) { if (!e || e.name !== 'AbortError') { msg.textContent = T('المشاركة مش متاحة، الصورة هتتحفظ.', 'Sharing is not available; saving the picture.'); pngBlob().then(function (bl) { deliver(base + '.png', bl, msg); }); } });
+          }, 'share');
+          sh.setAttribute('data-act', 'card-share'); row.appendChild(sh);
+        }
+        var sp = btn('b', T('حفظ الصورة', 'Save picture'), function () { pngBlob().then(function (bl) { deliver(base + '.png', bl, msg); }); }, 'download'); sp.setAttribute('data-act', 'card-png'); row.appendChild(sp);
+        var pd = btn('b', 'PDF', function () { deliver(base + '.pdf', pdfFromJpeg(b64bytes(cv.toDataURL('image/jpeg', 0.92)), cv.width, cv.height), msg); }, 'file'); pd.setAttribute('data-act', 'card-pdf'); row.appendChild(pd);
+        m.appendChild(row); m.appendChild(msg);
+        m.appendChild(btn('b ghost wide', T('رجوع', 'Back'), function () { progressSheet(ws); }));
+      });
+    });
+  }
+
+  /* ---------- child profiles (each has its own tasks, stars, rewards, Quran, badges and history; the PIN is shared) ---------- */
+  function avatar(p) {
+    var i = ROOT.profiles.indexOf(p), a = el('span', 'av h' + ((i < 0 ? 0 : i) * 2 % 6), pname(p).charAt(0));
+    a.setAttribute('aria-hidden', 'true'); return a;
+  }
+  function profileSheet() {
+    modal(function (m) {
+      m.appendChild(el('h3', '', T('مين بيستخدم التطبيق دلوقتي؟', 'Who is using the app now?')));
+      var l = el('div', 'plist'); l.setAttribute('role', 'radiogroup');
+      ROOT.profiles.forEach(function (p) {
+        var on = p.id === S.id, b = btn('prow' + (on ? ' on' : ''), null, function () { if (!on) { switchTo(p.id); if (G.approval) unlocked = false; tab = 'tasks'; save(); } closeModal(); render(); });
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.setAttribute('data-profile', p.id);
+        b.appendChild(avatar(p)); var tx = el('span', 'tx'); tx.appendChild(bdi(pname(p), 'tn'));
+        var bal = sum(p.claims, function (c) { return c.st === 'a' ? c.stars : 0; }) + sum(p.moved, function (x) { return x.stars; }) - sum(p.reqs, function (r) { return r.st === 'g' ? r.cost : 0; });
+        tx.appendChild(el('small', 'muted', (p.gender === 'f' ? T('بنت', 'Girl') : T('ولد', 'Boy')) + ' · ' + T('النجوم: ', 'Stars: ') + bal)); b.appendChild(tx);
+        if (on) b.appendChild(icon('check'));
+        l.appendChild(b);
+      });
+      m.appendChild(l);
+      var mg = btn('b wide', T('إضافة طفل أو تعديل', 'Add or edit children'), function () { closeModal(); tab = 'manage'; mtab = 'set'; render(); setTimeout(function () { var x = document.getElementById('kids'); if (x) x.scrollIntoView(); }, 30); }, 'sliders');
+      m.appendChild(mg);
+    });
+  }
+  function profileEdit(p) {   // p null = new child
+    var d = { name: p ? p.name || '' : '', gender: p ? p.gender || 'm' : 'm' };
+    modal(function (m) {
+      m.appendChild(el('h3', '', p ? T('تعديل الملف', 'Edit profile') : T('طفل جديد', 'New child')));
+      var ni = el('input', 'inp'); ni.maxLength = 24; ni.value = d.name; ni.setAttribute('data-f', 'pname'); ni.placeholder = p ? pname(p) : T('الاسم', 'Name');
+      m.appendChild(field(T('الاسم', 'Name'), ni));
+      m.appendChild(field(T('ولد ولا بنت؟ (عشان الكلام يتقال صح)', 'Boy or girl? (for the Arabic wording)'), seg([['m', T('ولد', 'Boy')], ['f', T('بنت', 'Girl')]], d.gender, function (g) { d.gender = g; }, 'gseg')));
+      var err = el('p', 'pinmsg'); m.appendChild(err);
+      var row = el('div', 'row acts');
+      var sv = btn('b pri', T('حفظ', 'Save'), function () {
+        d.name = ni.value.trim().slice(0, 24);
+        if (!p && !d.name) { err.textContent = T('الاسم مطلوب.', 'A name is needed.'); ni.focus(); return; }
+        if (p) { p.name = d.name; p.gender = d.gender; }
+        else { var np = fresh(); np.name = d.name; np.gender = d.gender; ROOT.profiles.push(np); switchTo(np.id); }
+        save(); closeModal(); render(); toast(T('اتحفظ.', 'Saved.'));
+      }, 'check');
+      sv.setAttribute('data-act', 'psave'); row.appendChild(sv);
+      if (p && ROOT.profiles.length > 1) { var del = btn('b danger', T('مسح', 'Delete'), function () { profileDelete(p); }, 'trash'); del.setAttribute('data-act', 'pdel'); row.appendChild(del); }
+      m.appendChild(row);
+    });
+  }
+  function profileDelete(p) {
+    modal(function (m) {
+      m.appendChild(el('h3', '', T('مسح ملف «', 'Delete the profile «') + pname(p) + T('»؟', '»?')));
+      m.appendChild(el('p', 'muted', T('كل النجوم والمهام والمكافآت والحفظ والأوسمة والسجل بتوع الملف ده هيتمسحوا، ومش هيرجعوا غير من نسخة احتياطية.', 'All stars, tasks, rewards, Quran progress, badges and history of this profile will be deleted. Only a backup can bring them back.')));
+      var row = el('div', 'row');
+      var y = btn('b danger', T('مسح نهائي', 'Delete for good'), function () {
+        ROOT.profiles = ROOT.profiles.filter(function (x) { return x !== p; });
+        if (ROOT.cur === p.id) switchTo(ROOT.profiles[0].id); else setRoot(ROOT);
+        save(); closeModal(); render(); toast(T('الملف اتمسح.', 'Profile deleted.'));
+      }, 'trash');
+      y.setAttribute('data-act', 'pdel-yes'); row.appendChild(y);
+      row.appendChild(btn('b', T('رجوع', 'Back'), function () { profileEdit(p); }));
+      m.appendChild(row);
+    });
+  }
+  function kidsSection(v) {
+    var h = el('h3', '', T('الأطفال', 'Children')); h.id = 'kids'; v.appendChild(h);
+    v.appendChild(el('p', 'muted small', T('كل طفل ليه مهامه ونجومه ومكافآته وحفظه وأوسمته. الرقم السري واحد للكل.', 'Each child has their own tasks, stars, rewards, Quran progress and badges. One PIN for all.')));
+    ROOT.profiles.forEach(function (p) {
+      var r = btn('arow', null, function () { profileEdit(p); }); r.setAttribute('data-pedit', p.id);
+      r.appendChild(avatar(p)); var tx = el('span', 'tx'); tx.appendChild(bdi(pname(p), 'tn'));
+      tx.appendChild(el('small', 'muted', (p.gender === 'f' ? T('بنت', 'Girl') : T('ولد', 'Boy')) + (p.id === S.id ? T(' · المستخدم دلوقتي', ' · using now') : ''))); r.appendChild(tx); r.appendChild(icon('pencil', 'edit'));
+      v.appendChild(r);
+    });
+    var a = btn('b wide', T('إضافة طفل', 'Add a child'), function () { profileEdit(null); }, 'plus'); a.setAttribute('data-act', 'padd'); a.style.marginTop = '4px'; v.appendChild(a);
+  }
+
   /* ---------- settings / supervisor ---------- */
   function lockView(v) {
     clearTimeout(lockT);
-    var until = (S.pinFail && S.pinFail.until) || 0, left = Math.ceil((until - Date.now()) / 1000);
+    var until = (G.pinFail && G.pinFail.until) || 0, left = Math.ceil((until - Date.now()) / 1000);
     var w = el('div', 'lockwrap'); var li = el('span', 'lockic'); li.appendChild(icon('lock')); w.appendChild(li);
     pinPad(w, {
-      title: T('وضع المشرف', 'Supervisor mode'), sub: T('اكتب الرقم السري.', 'Enter the PIN.'),
-      err: left > 0 ? T('محاولات غلط كتير. استنى ', 'Too many wrong tries. Wait ') + left + T(' ثانية.', ' s.') : '', lockedUntil: until,
+      title: T('وضع المشرف', 'Supervisor mode'), sub: T('الرقم السري من فضلك.', 'Enter the PIN.'),
+      err: left > 0 ? T('محاولات غلط كتير. انتظار ', 'Too many wrong tries. Wait ') + left + T(' ثانية.', ' s.') : '', lockedUntil: until,
       onPin: function (p, reset) {
         checkPin(p).then(function (ok) {
-          if (ok) { S.pinFail = { n: 0, until: 0 }; save(); unlocked = true; lastAct = Date.now(); mtab = pendingCount() ? 'approve' : 'tasks'; render(); return; }
-          S.pinFail.n = (S.pinFail.n || 0) + 1;
-          if (S.pinFail.n >= 5) S.pinFail.until = Date.now() + 30000 * Math.pow(2, Math.min(S.pinFail.n - 5, 4));
+          if (ok) { G.pinFail = { n: 0, until: 0 }; save(); unlocked = true; lastAct = Date.now(); mtab = pendingCount() ? 'approve' : 'tasks'; render(); return; }
+          G.pinFail.n = (G.pinFail.n || 0) + 1;
+          if (G.pinFail.n >= 5) G.pinFail.until = Date.now() + 30000 * Math.pow(2, Math.min(G.pinFail.n - 5, 4));
           save();
-          if (S.pinFail.until > Date.now()) render(); else reset(T('الرقم غلط.', 'Wrong PIN.'));
+          if (G.pinFail.until > Date.now()) render(); else reset(T('الرقم غلط.', 'Wrong PIN.'));
         });
       }
     });
@@ -816,13 +1462,13 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     if (left > 0) lockT = setTimeout(function () { if (tab === 'manage' && !unlocked && !M) render(); }, 1000);
   }
   function manageView(v) {
-    if (S.approval && !unlocked) return lockView(v);
+    if (G.approval && !unlocked) return lockView(v);
     var top = el('div', 'sh');
-    top.appendChild(el('h2', '', S.approval ? T('وضع المشرف', 'Supervisor mode') : T('الإعدادات', 'Settings')));
-    if (S.approval) top.appendChild(btn('b sm', T('اقفل', 'Lock'), function () { unlocked = false; tab = 'tasks'; render(); }, 'lock'));
+    top.appendChild(el('h2', '', G.approval ? T('وضع المشرف', 'Supervisor mode') : T('الإعدادات', 'Settings')));
+    if (G.approval) top.appendChild(btn('b sm', T('قفل', 'Lock'), function () { unlocked = false; tab = 'tasks'; render(); }, 'lock'));
     v.appendChild(top);
     var subs = [['tasks', T('المهام', 'Tasks'), 'list'], ['rewards', T('المكافآت', 'Rewards'), 'gift'], ['week', T('الملخص', 'Summary'), 'chart'], ['set', T('عام', 'General'), 'sliders']];
-    if (S.approval) subs.unshift(['approve', T('الموافقات', 'Approvals'), 'check']);
+    if (G.approval) subs.unshift(['approve', T('الموافقات', 'Approvals'), 'check']);
     if (!subs.some(function (s) { return s[0] === mtab; })) mtab = subs[0][0];
     var bar = el('div', 'subs'); bar.setAttribute('role', 'tablist');
     subs.forEach(function (s) {
@@ -846,8 +1492,10 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       if (c.min) meta.push(minTxt(c.min)); if (c.surah) meta.push(surName(c.surah) + ' · ' + versesTxt(c.verses));
       tx.appendChild(el('small', 'muted', meta.join(' · '))); tp.appendChild(tx); tp.appendChild(starNum('+' + c.stars)); card.appendChild(tp);
       var row = el('div', 'row');
-      var ok = btn('b pri', T('وافق', 'Approve'), function () { if (c.key === 'quran') quranSheet({ claim: c }); else decide(c, 'a'); }, 'check'); ok.setAttribute('data-act', 'approve');
-      var no = btn('b', T('مش المرة دي', 'Not this time'), function () { decide(c, 'r'); }, 'x'); no.setAttribute('data-act', 'reject');
+      var note = el('input', 'inp note'); note.maxLength = 80; note.placeholder = T('كلمة تشجيع (اختياري)', 'A word of encouragement (optional)'); note.setAttribute('data-f', 'note'); card.appendChild(note);
+      function nv() { var t = note.value.trim().slice(0, 80); return t ? { note: t } : null; }
+      var ok = btn('b pri', T('موافقة', 'Approve'), function () { if (c.key === 'quran') quranSheet({ claim: c, note: nv() }); else decide(c, 'a', nv()); }, 'check'); ok.setAttribute('data-act', 'approve');
+      var no = btn('b', T('مش المرة دي', 'Not this time'), function () { decide(c, 'r', nv()); }, 'x'); no.setAttribute('data-act', 'reject');
       row.appendChild(ok); row.appendChild(no); card.appendChild(row); v.appendChild(card);
     });
     if (pr.length) v.appendChild(el('h3', '', T('طلبات مكافآت', 'Reward requests')));
@@ -856,37 +1504,38 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var tp = el('div', 'rtop'); tp.appendChild(badge(q.icon, q.hue));
       var tx = el('div', 'tx'); tx.appendChild(bdi(nm(q), 'tn')); tx.appendChild(el('small', 'muted', dshow(q.day) + ' · ' + T('الرصيد ', 'Balance ') + balance())); tp.appendChild(tx); tp.appendChild(starNum('−' + q.cost)); card.appendChild(tp);
       var row = el('div', 'row');
-      var ok = btn('b pri', T('وافق', 'Approve'), function () { decideReq(q, 'g'); }, 'check'); ok.setAttribute('data-act', 'give');
+      var ok = btn('b pri', T('موافقة', 'Approve'), function () { decideReq(q, 'g'); }, 'check'); ok.setAttribute('data-act', 'give');
       row.appendChild(ok); row.appendChild(btn('b', T('مش دلوقتي', 'Not now'), function () { decideReq(q, 'd'); }, 'x'));
       card.appendChild(row); v.appendChild(card);
     });
-    v.appendChild(btn('b wide', T('سجّل حفظ قرآن من غير نجوم', 'Record Quran memorizing (no stars)'), function () { quranSheet({}); }, 'quran'));
+    v.appendChild(btn('b wide', T('تسجيل حفظ قرآن من غير نجوم', 'Record Quran memorizing (no stars)'), function () { quranSheet({}); }, 'quran'));
   }
   function adminRow(x, kind) {
     var r = btn('arow', null, function () { editSheet(kind, x); });
     r.setAttribute('data-edit', x.id);
     r.appendChild(badge(x.icon, x.hue));
     var tx = el('span', 'tx'); tx.appendChild(bdi(nm(x), 'tn'));
-    tx.appendChild(el('small', 'muted', kind === 'task' ? (starsTxt(x.stars) + ' · ' + (x.freq === 'w' ? T('كل أسبوع', 'weekly') : T('كل يوم', 'daily')) + (x.on ? '' : ' · ' + T('موقّفة', 'off'))) : starsTxt(x.cost)));
+    tx.appendChild(el('small', 'muted', kind === 'task' ? ((x.stars ? starsTxt(x.stars) : T('تشجيع بس', 'praise only')) + ' · ' + (x.freq === 'w' ? T('كل أسبوع', 'weekly') : T('كل يوم', 'daily')) + (x.on ? '' : ' · ' + T('موقّفة', 'off'))) : starsTxt(x.cost)));
+    if (kind === 'reward') { var tc = typeChip(x.type); if (tc) tx.appendChild(tc); }
     r.appendChild(tx); r.appendChild(icon('pencil', 'edit'));
     if (kind === 'task' && !x.on) r.classList.add('off');
     return r;
   }
   function tasksAdmin(v) {
     v.appendChild(el('p', 'muted', T('المهام اليومية بتتعمل مرة في اليوم، والأسبوعية مرة في الأسبوع (من السبت للجمعة).', 'Daily tasks count once a day, weekly tasks once a week (Saturday to Friday).')));
-    S.tasks.forEach(function (t) { v.appendChild(adminRow(t, 'task')); });
+    GROUPS.forEach(function (g) { var l = S.tasks.filter(function (t) { return grpOf(t) === g[0]; }); if (!l.length) return; v.appendChild(el('h3', '', T(g[1], g[2]))); l.forEach(function (t) { v.appendChild(adminRow(t, 'task')); }); });
     var a = btn('b wide', T('مهمة جديدة', 'New task'), function () { editSheet('task', null); }, 'plus'); a.setAttribute('data-act', 'new-task'); v.appendChild(a);
   }
   function rewardsAdmin(v) {
-    v.appendChild(el('p', 'muted', T('كل مكافأة ليها تمن بالنجوم.', 'Each reward has a price in stars.')));
+    var hint = el('p', 'tip'); hint.appendChild(icon('heart')); hint.appendChild(el('span', '', T('المكافآت بتنجح أكتر لما تكون ببلاش ووقت مع بعض: تجربة، اختيار، أو مسؤولية. وكل مكافأة ليها تمن بالنجوم.', 'Rewards work best when they cost nothing and mean time together: an experience, a choice or a responsibility. Each one has a price in stars.'))); v.appendChild(hint);
     S.rewards.forEach(function (r) { v.appendChild(adminRow(r, 'reward')); });
     var a = btn('b wide', T('مكافأة جديدة', 'New reward'), function () { editSheet('reward', null); }, 'plus'); a.setAttribute('data-act', 'new-reward'); v.appendChild(a);
   }
   function editSheet(kind, x) {
-    var isT = kind === 'task', d = x ? Object.assign({}, x) : (isT ? { icon: 'ball', hue: S.tasks.length % 6, stars: 2, freq: 'd', on: true, name: '' } : { icon: 'icecream', hue: S.rewards.length % 6, cost: 20, name: '' });
+    var isT = kind === 'task', d = x ? Object.assign({}, x) : (isT ? { icon: 'ball', hue: S.tasks.length % 6, stars: 2, freq: 'd', on: true, name: '', grp: 'help' } : { icon: 'ball', hue: S.rewards.length % 6, cost: 20, name: '', type: 'together' });
     modal(function (m) {
       m.appendChild(el('h3', '', x ? (isT ? T('تعديل المهمة', 'Edit task') : T('تعديل المكافأة', 'Edit reward')) : (isT ? T('مهمة جديدة', 'New task') : T('مكافأة جديدة', 'New reward'))));
-      var name = el('input', 'inp'); name.maxLength = 30; name.value = d.name || ''; name.setAttribute('data-f', 'name');
+      var name = el('input', 'inp'); name.maxLength = 40; name.value = d.name || ''; name.setAttribute('data-f', 'name');
       name.placeholder = d.key && DEF[d.key] ? T(DEF[d.key][0], DEF[d.key][1]) : (isT ? T('مثلاً: الصلاة في وقتها', 'e.g. Pray on time') : T('مثلاً: آيس كريم', 'e.g. Ice cream'));
       m.appendChild(field(T('الاسم', 'Name'), name));
       var grid = el('div', 'icons'); grid.setAttribute('role', 'radiogroup'); grid.setAttribute('aria-label', T('الأيقونة', 'Icon'));
@@ -900,34 +1549,47 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       for (var h = 0; h < 6; h++) (function (h) { var b = btn('hue h' + h + (d.hue === h ? ' on' : ''), null, function () { d.hue = h; Array.prototype.forEach.call(hues.children, function (c) { c.classList.remove('on'); }); b.classList.add('on'); }); b.setAttribute('aria-label', T('لون ', 'Colour ') + (h + 1)); hues.appendChild(b); })(h);
       m.appendChild(field(T('اللون', 'Colour'), hues));
       if (isT) {
-        m.appendChild(field(T('كام نجمة؟', 'Stars'), stepper(d.stars, 1, 50, 1, function (v) { d.stars = v; }, T('كام نجمة؟', 'Stars'))));
+        if (!d.grp) d.grp = grpOf(d);
+        m.appendChild(field(T('المجموعة', 'Group'), seg(GROUPS.map(function (g) { return [g[0], T(g[1], g[2])]; }), d.grp, function (v) { d.grp = v; }, 'grps')));
+        var keep = d.stars || 1, stWrap = el('div');
+        var po = switchRow(T('تشجيع بس، من غير نجوم', 'Praise only, no stars'), T('المهمة بتتحسب في السلسلة والأوسمة وبتطلع كلمة تشجيع.', 'Still counts for the streak and badges, and shows a line of praise.'), d.stars === 0, function (on) { d.stars = on ? 0 : keep; stWrap.hidden = on; });
+        po.setAttribute('data-f', 'praise-only');
+        m.appendChild(po);
+        stWrap.appendChild(field(T('كام نجمة؟', 'Stars'), stepper(d.stars || keep, 1, 50, 1, function (v) { d.stars = v; keep = v; }, T('كام نجمة؟', 'Stars'))));
+        stWrap.hidden = d.stars === 0; m.appendChild(stWrap);
         m.appendChild(field(T('بتتكرر', 'Repeats'), seg([['d', T('كل يوم', 'Daily')], ['w', T('كل أسبوع', 'Weekly')]], d.freq, function (v) { d.freq = v; })));
         if (x) m.appendChild(switchRow(T('شغّالة', 'Active'), T('المهمة الموقّفة ما بتظهرش في المهام.', 'An inactive task is hidden from the list.'), d.on, function (on) { d.on = on; }));
       } else {
+        var tg = el('div', 'types'); tg.setAttribute('role', 'radiogroup'); tg.setAttribute('aria-label', T('النوع', 'Type'));
+        RTYPES.forEach(function (t) {
+          var b = btn('tsel tchip h' + t[3] + (d.type === t[0] ? ' on' : ''), T(t[1], t[2]), function () { d.type = t[0]; Array.prototype.forEach.call(tg.children, function (c) { c.classList.remove('on'); c.setAttribute('aria-checked', 'false'); }); b.classList.add('on'); b.setAttribute('aria-checked', 'true'); });
+          b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', d.type === t[0] ? 'true' : 'false'); b.setAttribute('data-type', t[0]); tg.appendChild(b);
+        });
+        m.appendChild(field(T('النوع', 'Type'), tg));
         var cs = stepper(d.cost, 1, 1000, 5, function (v) { d.cost = v; }, T('التمن بالنجوم', 'Price in stars')); cs.setAttribute('data-f', 'cost');
         m.appendChild(field(T('التمن بالنجوم', 'Price in stars'), cs));
       }
       var err = el('p', 'pinmsg'); m.appendChild(err);
       var row = el('div', 'row acts');
       var sv = btn('b pri', T('حفظ', 'Save'), function () {
-        d.name = name.value.trim().slice(0, 30);
-        if (!d.name && !d.key) { err.textContent = T('اكتب اسم.', 'Type a name.'); name.focus(); return; }
+        d.name = name.value.trim().slice(0, 40); if (d.key) d.ed = true;
+        if (!d.name && !d.key) { err.textContent = T('الاسم مطلوب.', 'Type a name.'); name.focus(); return; }
         var list = isT ? S.tasks : S.rewards;
         if (x) { for (var i = 0; i < list.length; i++) if (list[i].id === x.id) list[i] = d; }
         else { d.id = (isT ? 't' : 'r') + uid(); list.push(d); }
         save(); closeModal(); render(); toast(T('اتحفظ.', 'Saved.'));
       }, 'check');
       sv.setAttribute('data-act', 'save'); row.appendChild(sv);
-      if (x) row.appendChild(btn('b danger', T('امسح', 'Delete'), function () { confirmDelete(kind, x); }, 'trash'));
+      if (x) row.appendChild(btn('b danger', T('مسح', 'Delete'), function () { confirmDelete(kind, x); }, 'trash'));
       m.appendChild(row);
     });
   }
   function confirmDelete(kind, x) {
     modal(function (m) {
-      m.appendChild(el('h3', '', T('تمسح «', 'Delete «') + nm(x) + T('»؟', '»?')));
+      m.appendChild(el('h3', '', T('مسح «', 'Delete «') + nm(x) + T('»؟', '»?')));
       m.appendChild(el('p', 'muted', kind === 'task' ? T('النجوم اللي اتكسبت منها قبل كده بتفضل زي ما هي.', 'Stars already earned from it stay.') : T('المكافآت اللي اتاخدت قبل كده بتفضل في السجل.', 'Rewards already received stay in the history.')));
       var row = el('div', 'row');
-      row.appendChild(btn('b danger', T('امسح', 'Delete'), function () {
+      row.appendChild(btn('b danger', T('مسح', 'Delete'), function () {
         if (kind === 'task') S.tasks = S.tasks.filter(function (t) { return t.id !== x.id; });
         else { S.rewards = S.rewards.filter(function (r) { return r.id !== x.id; }); if (S.goal === x.id) S.goal = null; }
         save(); closeModal(); render();
@@ -940,29 +1602,38 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   /* ---------- weekly summary + export ---------- */
   function weekData(ws) {
     var days = [];
-    for (var i = 0; i < 7; i++) days.push({ k: addDays(ws, i), stars: 0, tasks: 0, min: 0, verses: 0 });
+    for (var i = 0; i < 7; i++) days.push({ k: addDays(ws, i), stars: 0, tasks: 0, min: 0, verses: 0, help: 0, moves: 0 });
     var idx = {}; days.forEach(function (d, i) { idx[d.k] = i; });
     var done = [];
-    S.claims.forEach(function (c) { if (c.st === 'a' && idx[c.day] != null) { var d = days[idx[c.day]]; d.stars += c.stars; d.tasks++; d.min += c.min || 0; done.push(c); } });
+    S.claims.forEach(function (c) { if (c.st === 'a' && idx[c.day] != null) { var d = days[idx[c.day]]; d.stars += c.stars; d.tasks++; d.min += c.min || 0; if ((c.grp || grpOf(c)) === 'help') d.help++; done.push(c); } });
     S.quran.forEach(function (q) { if (idx[q.day] != null) days[idx[q.day]].verses += q.verses; });
-    var tot = { stars: 0, tasks: 0, min: 0, verses: 0 }; days.forEach(function (d) { for (var k in tot) tot[k] += d[k]; });
+    var mv = [];
+    S.moved.forEach(function (m) { if (idx[m.d] != null) { var d = days[idx[m.d]]; d.moves++; d.stars += m.stars; mv.push(m); } });
+    var tot = { stars: 0, tasks: 0, min: 0, verses: 0, help: 0, moves: 0 }; days.forEach(function (d) { for (var k in tot) tot[k] += d[k]; });
     var spentW = sum(S.reqs, function (r) { return r.st === 'g' && idx[r.day] != null ? r.cost : 0; });
     done.sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : a.at - b.at; });
-    return { days: days, tot: tot, done: done, spent: spentW };
+    var byType = {};
+    S.reqs.forEach(function (r) { if (r.st === 'g' && idx[r.day] != null) { var k = r.type || '-'; byType[k] = byType[k] || { n: 0, stars: 0 }; byType[k].n++; byType[k].stars += r.cost; } });
+    return { days: days, tot: tot, done: done, spent: spentW, moves: mv, byType: byType };
   }
   function weekTable(w) {
-    var head = [T('اليوم', 'Day'), T('التاريخ', 'Date'), T('النجوم', 'Stars'), T('المهام', 'Tasks'), T('دقايق المذاكرة', 'Study min'), T('الآيات', 'Verses')];
-    var rows = w.days.map(function (d) { return [wday(d.k), dshow(d.k), d.stars, d.tasks, d.min, d.verses]; });
-    rows.push([T('الإجمالي', 'Total'), '', w.tot.stars, w.tot.tasks, w.tot.min, w.tot.verses]);
+    var head = [T('اليوم', 'Day'), T('التاريخ', 'Date'), T('النجوم', 'Stars'), T('المهام', 'Tasks'), T('دقايق المذاكرة', 'Study min'), T('الآيات', 'Verses'), T('مساعدة وخير', 'Helping'), T('حركة', 'Breaks')];
+    var rows = w.days.map(function (d) { return [wday(d.k), dshow(d.k), d.stars, d.tasks, d.min, d.verses, d.help, d.moves]; });
+    rows.push([T('الإجمالي', 'Total'), '', w.tot.stars, w.tot.tasks, w.tot.min, w.tot.verses, w.tot.help, w.tot.moves]);
     return { head: head, rows: rows };
   }
   function detailTable(w) {
     var head = [T('التاريخ', 'Date'), T('المهمة', 'Task'), T('النجوم', 'Stars'), T('الدقايق', 'Minutes'), T('السورة', 'Surah'), T('الآيات', 'Verses')];
-    return { head: head, rows: w.done.map(function (c) { return [dshow(c.day), nm(c), c.stars, c.min || '', c.surah ? surName(c.surah) : '', c.verses || '']; }) };
+    var rows = w.done.map(function (c) { return [dshow(c.day), nm(c), c.stars, c.min || '', c.surah ? surName(c.surah) : '', c.verses || '']; });
+    w.moves.forEach(function (m) { rows.push([dshow(m.d), T('استراحة حركة', 'Movement break'), m.stars, '', '', '']); });
+    return { head: head, rows: rows };
+  }
+  function typeTable(w) {
+    return { head: [T('نوع المكافأة', 'Reward type'), T('العدد', 'Count'), T('النجوم', 'Stars')], rows: Object.keys(w.byType).map(function (k) { var t = rtype(k); return [t ? T(t[1], t[2]) : T('من غير نوع', 'No type'), w.byType[k].n, w.byType[k].stars]; }) };
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function htmlOf(tb, cap) {
-    var dir = S.lang === 'en' ? 'ltr' : 'rtl', h = '<table dir="' + dir + '" border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif">';
+    var dir = G.lang === 'en' ? 'ltr' : 'rtl', h = '<table dir="' + dir + '" border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif">';
     h += '<caption style="font-weight:bold;padding:6px">' + esc(cap) + '</caption><thead><tr>' + tb.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
     tb.rows.forEach(function (r) { h += '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; });
     return h + '</tbody></table>';
@@ -973,16 +1644,16 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       try {
         var ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
         var ok = document.execCommand('copy'); document.body.removeChild(ta);
-        if (ok) { msg.textContent = T('اتنسخ. الزقه في إكسل أو في أي مستند.', 'Copied. Paste it into Excel or any document.'); return; }
+        if (ok) { msg.textContent = T('اتنسخ، وجاهز يتلزق في إكسل أو أي مستند.', 'Copied. Paste it into Excel or any document.'); return; }
       } catch (e) { }
       showText(text); msg.textContent = '';
     }
-    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = T('اتنسخ. الزقه في إكسل أو في أي مستند.', 'Copied. Paste it into Excel or any document.'); }, fallback); } catch (e) { fallback(); }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = T('اتنسخ، وجاهز يتلزق في إكسل أو أي مستند.', 'Copied. Paste it into Excel or any document.'); }, fallback); } catch (e) { fallback(); }
   }
   function showText(text) {
     modal(function (m) {
-      m.appendChild(el('h3', '', T('انسخ النص ده', 'Copy this text')));
-      m.appendChild(el('p', 'muted small', T('المتصفح منع النسخ التلقائي. النص متحدد، انسخه يدوي.', 'The browser blocked automatic copying. The text is selected; copy it by hand.')));
+      m.appendChild(el('h3', '', T('النص جاهز للنسخ', 'Copy this text')));
+      m.appendChild(el('p', 'muted small', T('المتصفح منع النسخ التلقائي. النص متحدد وجاهز للنسخ اليدوي.', 'The browser blocked automatic copying. The text is selected; copy it by hand.')));
       var ta = el('textarea', 'ta'); ta.value = text; ta.readOnly = true; m.appendChild(ta);
       m.appendChild(btn('b wide', T('قفل', 'Close'), closeModal));
       setTimeout(function () { ta.focus(); ta.select(); }, 50);
@@ -1002,11 +1673,12 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   function weekView(v) {
     var ws = addDays(weekStart(dkey()), 7 * weekOff), we = addDays(ws, 6), w = weekData(ws);
     var nav = el('div', 'wnav');
-    var prev = btn('nbtn', null, function () { weekOff--; render(); }, S.lang === 'en' ? 'left' : 'right'); prev.setAttribute('aria-label', T('الأسبوع اللي فات', 'Previous week'));
-    var next = btn('nbtn', null, function () { if (weekOff < 0) { weekOff++; render(); } }, S.lang === 'en' ? 'right' : 'left'); next.setAttribute('aria-label', T('الأسبوع اللي بعده', 'Next week')); next.disabled = weekOff >= 0;
+    var prev = btn('nbtn', null, function () { weekOff--; render(); }, G.lang === 'en' ? 'left' : 'right'); prev.setAttribute('aria-label', T('الأسبوع اللي فات', 'Previous week'));
+    var next = btn('nbtn', null, function () { if (weekOff < 0) { weekOff++; render(); } }, G.lang === 'en' ? 'right' : 'left'); next.setAttribute('aria-label', T('الأسبوع اللي بعده', 'Next week')); next.disabled = weekOff >= 0;
     var lbl = el('div', 'wl'); lbl.appendChild(el('b', '', weekOff === 0 ? T('الأسبوع ده', 'This week') : weekOff === -1 ? T('الأسبوع اللي فات', 'Last week') : T('أسبوع', 'Week')));
     lbl.appendChild(el('small', '', dshow(ws) + ' – ' + dshow(we)));
     nav.appendChild(prev); nav.appendChild(lbl); nav.appendChild(next); v.appendChild(nav);
+    var pb = btn('b pri wide sendp', T(GN('ابعت تقدّمي', 'ابعتي تقدّمي'), 'Send my progress'), function () { progressSheet(ws); }, 'send'); pb.setAttribute('data-act', 'progress'); pb.style.margin = '10px 0 4px'; v.appendChild(pb);
     var g = el('div', 'stats four');
     [[w.tot.stars, T('نجمة', 'stars')], [w.tot.tasks, T('مهمة', 'tasks')], [w.tot.verses, T('آية', 'verses')], [w.tot.min, T('دقيقة مذاكرة', 'study min')]].forEach(function (x) { var s = el('div', 'stat'); s.appendChild(el('b', '', String(x[0]))); s.appendChild(el('span', '', x[1])); g.appendChild(s); });
     v.appendChild(g);
@@ -1019,85 +1691,103 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     var tbody = el('tbody');
     tb.rows.forEach(function (r, ri) { var row = el('tr', ri === tb.rows.length - 1 ? 'tot' : ''); r.forEach(function (x, i) { if (i === 1) return; var td = el(i === 0 ? 'th' : 'td', '', String(x)); if (i === 0 && r[1]) td.appendChild(el('small', '', r[1].slice(0, 5))); row.appendChild(td); }); tbody.appendChild(row); });
     table.appendChild(tbody); v.appendChild(table);
-    if (w.spent) v.appendChild(el('p', 'note', T('مكافآت الأسبوع: ', 'Rewards this week: ') + starsTxt(w.spent)));
+    v.appendChild(el('h3', '', T('المكافآت حسب النوع', 'Rewards by type')));
+    var tt = typeTable(w);
+    if (!tt.rows.length) v.appendChild(el('p', 'muted small', T('مفيش مكافآت اتاخدت الأسبوع ده.', 'No rewards taken this week.')));
+    else { var tl = el('div', 'bytype'); Object.keys(w.byType).forEach(function (k) { var r = el('div', 'btr'); var tc = typeChip(k) || el('span', 'tchip', T('من غير نوع', 'No type')); r.appendChild(tc); r.appendChild(el('span', '', '× ' + w.byType[k].n)); r.appendChild(starNum(w.byType[k].stars)); tl.appendChild(r); }); v.appendChild(tl); }
     v.appendChild(el('h3', '', T('تصدير', 'Export')));
     var msg = el('p', 'muted small'); msg.setAttribute('role', 'status');
-    var cap = T('ملخص أسبوع ', 'Weekly summary for ') + person() + ' · ' + dshow(ws) + ' – ' + dshow(we), dt = detailTable(w);
+    var cap = T('ملخص أسبوع ', 'Weekly summary for ') + person() + ' · ' + dshow(ws) + ' – ' + dshow(we), dt = detailTable(w), ty = typeTable(w);
     var ex = el('div', 'exp');
-    ex.appendChild(btn('b', T('نسخ HTML', 'Copy HTML'), function () { copyText(htmlOf(tb, cap) + (dt.rows.length ? '\n' + htmlOf(dt, T('تفاصيل المهام', 'Task details')) : ''), msg); }, 'copy')).setAttribute('data-act', 'copy-html');
-    ex.appendChild(btn('b', T('نسخ CSV', 'Copy CSV'), function () { copyText(csvOf(tb) + (dt.rows.length ? '\n\n' + csvOf(dt) : ''), msg); }, 'copy')).setAttribute('data-act', 'copy-csv');
+    ex.appendChild(btn('b', T('نسخ HTML', 'Copy HTML'), function () { copyText(htmlOf(tb, cap) + (dt.rows.length ? '\n' + htmlOf(dt, T('تفاصيل المهام', 'Task details')) : '') + (ty.rows.length ? '\n' + htmlOf(ty, T('المكافآت حسب النوع', 'Rewards by type')) : ''), msg); }, 'copy')).setAttribute('data-act', 'copy-html');
+    ex.appendChild(btn('b', T('نسخ CSV', 'Copy CSV'), function () { copyText(csvOf(tb) + (dt.rows.length ? '\n\n' + csvOf(dt) : '') + (ty.rows.length ? '\n\n' + csvOf(ty) : ''), msg); }, 'copy')).setAttribute('data-act', 'copy-csv');
     ex.appendChild(btn('b', T('تنزيل Excel', 'Download Excel'), function () {
       msg.textContent = T('بيجهّز الملف…', 'Preparing the file…');
       loadXlsx().then(function (X) {
         var wb = X.utils.book_new(), s1 = X.utils.aoa_to_sheet([[cap]].concat([tb.head]).concat(tb.rows)), s2 = X.utils.aoa_to_sheet([dt.head].concat(dt.rows));
         s1['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 8 }, { wch: 8 }, { wch: 14 }, { wch: 8 }]; s2['!cols'] = [{ wch: 12 }, { wch: 22 }, { wch: 8 }, { wch: 9 }, { wch: 14 }, { wch: 8 }];
-        X.utils.book_append_sheet(wb, s1, T('الملخص', 'Summary')); X.utils.book_append_sheet(wb, s2, T('التفاصيل', 'Details'));
-        if (S.lang !== 'en') wb.Workbook = { Views: [{ RTL: true }] };
-        var fn = 'summary-' + ws + '.xlsx';
-        var saved = false;
-        try { if (window.claude && claude.use) { var arr = X.write(wb, { bookType: 'xlsx', type: 'array' }); var blob = new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-          saved = true; claude.use('downloads').then(function (d) { if (d) return d.save({ filename: fn, data: blob }); X.writeFile(wb, fn); }).catch(function () { X.writeFile(wb, fn); }); } } catch (e) { saved = false; }
-        if (!saved) X.writeFile(wb, fn);
-        msg.textContent = T('لو الملف ما نزلش (بعض الصفحات بتمنع التنزيل)، استخدم زرار النسخ.', 'If no file appeared (some pages block downloads), use a copy button instead.');
-      }).catch(function () { msg.textContent = T('التنزيل مش متاح هنا. استخدم زرار النسخ.', 'Download is not available here. Use a copy button instead.'); });
+        X.utils.book_append_sheet(wb, s1, T('الملخص', 'Summary')); X.utils.book_append_sheet(wb, s2, T('التفاصيل', 'Details')); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([ty.head].concat(ty.rows)), T('المكافآت', 'Rewards'));
+        if (G.lang !== 'en') wb.Workbook = { Views: [{ RTL: true }] };
+        var fn = 'summary-' + ws + '.xlsx', arr = X.write(wb, { bookType: 'xlsx', type: 'array' });
+        deliver(fn, new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), msg);
+      }).catch(function () { msg.textContent = T('التنزيل مش متاح هنا. زرار النسخ هو البديل.', 'Download is not available here. Use a copy button instead.'); });
     }, 'download')).setAttribute('data-act', 'xlsx');
     v.appendChild(ex); v.appendChild(msg);
   }
   function settingsView(v) {
-    var nmI = el('input', 'inp'); nmI.maxLength = 30; nmI.value = S.name || ''; nmI.placeholder = T(CONFIG.name[0], CONFIG.name[1]);
-    nmI.onchange = function () { S.name = nmI.value.trim().slice(0, 30); save(); render(); };
-    v.appendChild(field(T('اسم الشخص', "Person's name"), nmI));
-    var tI = el('input', 'inp'); tI.maxLength = 30; tI.value = S.title || ''; tI.placeholder = T(CONFIG.title[0], CONFIG.title[1]);
-    tI.onchange = function () { S.title = tI.value.trim().slice(0, 30); save(); render(); };
+    kidsSection(v);
+    var tI = el('input', 'inp'); tI.maxLength = 30; tI.value = G.title || ''; tI.placeholder = T(CONFIG.title[0], CONFIG.title[1]);
+    tI.onchange = function () { G.title = tI.value.trim().slice(0, 30); save(); render(); };
     v.appendChild(field(T('اسم التطبيق', 'App name'), tI));
     v.appendChild(el('h3', '', T('الموافقة', 'Approval')));
-    var ap = switchRow(T('موافقة المشرف', 'Supervisor approval'), T('لما تكون شغّالة، المهام والمكافآت ما بتتحسبش غير لما المشرف (أب، أم، مدرّس) يوافق برقم سري. الإعدادات كمان بتتقفل بالرقم.', 'When on, tasks and rewards count only after a supervisor (parent, teacher) approves with a PIN. Settings are locked with the PIN too.'), S.approval, function (on, cb) {
-      cb.checked = S.approval;
-      if (on) newPinSheet(function () { S.approval = true; unlocked = true; lastAct = Date.now(); mtab = 'set'; save(); render(); toast(T('موافقة المشرف اتفعّلت.', 'Supervisor approval is on.')); });
+    var ap = switchRow(T('موافقة المشرف', 'Supervisor approval'), T('لما تكون شغّالة، المهام والمكافآت ما بتتحسبش غير لما المشرف (أب، أم، مدرّس) يوافق برقم سري. الإعدادات كمان بتتقفل بالرقم.', 'When on, tasks and rewards count only after a supervisor (parent, teacher) approves with a PIN. Settings are locked with the PIN too.'), G.approval, function (on, cb) {
+      cb.checked = G.approval;
+      if (on) newPinSheet(function () { G.approval = true; unlocked = true; lastAct = Date.now(); mtab = 'set'; save(); render(); toast(T('موافقة المشرف اتفعّلت.', 'Supervisor approval is on.')); });
       else modal(function (m) {
-        m.appendChild(el('h3', '', T('تقفل موافقة المشرف؟', 'Turn supervisor approval off?')));
+        m.appendChild(el('h3', '', T('قفل موافقة المشرف؟', 'Turn supervisor approval off?')));
         m.appendChild(el('p', 'muted', T('المهام هتتحسب أول ما تخلص. أي مهمة مستنية هتتحسب دلوقتي، وأي طلب مكافأة مستني هيتلغي والنجوم ترجع.', 'Tasks will count as soon as they are marked done. Tasks still waiting are counted now; reward requests still waiting are cancelled and their stars kept.')));
         var row = el('div', 'row');
-        row.appendChild(btn('b pri', T('اقفلها', 'Turn off'), function () { S.claims.forEach(function (c) { if (c.st === 'p') { c.st = 'a'; c.dec = Date.now(); c.seen = true; if (c.surah) S.quran.push({ id: uid(), day: c.day, surah: c.surah, verses: c.verses, claim: c.id }); } });
+        row.appendChild(btn('b pri', T('قفل', 'Turn off'), function () { S.claims.forEach(function (c) { if (c.st === 'p') { c.st = 'a'; c.dec = Date.now(); c.seen = true; if (c.surah) S.quran.push({ id: uid(), day: c.day, surah: c.surah, verses: c.verses, claim: c.id }); } });
           S.reqs.forEach(function (q) { if (q.st === 'p') { q.st = 'd'; q.dec = Date.now(); q.seen = true; } });
-          S.approval = false; S.pin = null; unlocked = false; save(); closeModal(); render(); toast(T('موافقة المشرف اتقفلت.', 'Supervisor approval is off.')); }));
+          G.approval = false; G.pin = null; unlocked = false; save(); closeModal(); render(); toast(T('موافقة المشرف اتقفلت.', 'Supervisor approval is off.')); }));
         row.appendChild(btn('b', T('رجوع', 'Back'), closeModal));
         m.appendChild(row);
       });
     });
     ap.setAttribute('data-act', 'approval'); v.appendChild(ap);
-    if (S.approval) v.appendChild(btn('b sm', T('تغيير الرقم السري', 'Change the PIN'), function () { newPinSheet(function () { toast(T('الرقم السري اتغيّر.', 'PIN changed.')); render(); }); }, 'lock'));
+    if (G.approval) v.appendChild(btn('b sm', T('تغيير الرقم السري', 'Change the PIN'), function () { newPinSheet(function () { toast(T('الرقم السري اتغيّر.', 'PIN changed.')); render(); }); }, 'lock'));
+    v.appendChild(el('h3', '', T('استراحات الحركة', 'Movement breaks')));
+    var bs = switchRow(T('استراحات الحركة', 'Movement breaks'), T('بعد المذاكرة وفي المذاكرة بالوقت. كل استراحة بنجمة، لحد ', 'After studying and during a timed study. One star per break, up to ') + BREAK_CAP + T(' في اليوم.', ' a day.'), S.breaks.on, function (on) { S.breaks.on = on; save(); render(); });
+    bs.setAttribute('data-act', 'breaks-on'); v.appendChild(bs);
+    if (S.breaks.on) {
+      v.appendChild(field(T('استراحة كل كام دقيقة؟', 'A break every how many minutes?'), seg([[15, '15'], [20, '20'], [25, '25'], [30, '30']].map(function (x) { return [x[0], x[1] + T(' د', ' min')]; }), S.breaks.every, function (x) { S.breaks.every = x; save(); }, 'every')));
+      var ml = el('div', 'moves');
+      S.moves.forEach(function (mv) {
+        var r = el('div', 'mvrow'); r.setAttribute('data-move', mv.id); r.appendChild(bdi(mvName(mv), 'tn')); r.appendChild(el('span', 'muted small', mv.secs + T(' ث', ' s')));
+        var x = btn('xbtn', null, function () { S.moves = S.moves.filter(function (z) { return z !== mv; }); save(); render(); }, 'x'); x.setAttribute('aria-label', T('مسح ', 'Delete ') + mvName(mv)); r.appendChild(x);
+        ml.appendChild(r);
+      });
+      v.appendChild(ml);
+      var add = el('div', 'mvadd'), mi = el('input', 'inp'), secs = 30; mi.maxLength = 60; mi.placeholder = T('حركة جديدة (آمنة وجوه البيت)', 'New move (safe, indoors)'); mi.setAttribute('data-f', 'move-name');
+      add.appendChild(mi);
+      add.appendChild(seg([[15, '15'], [30, '30'], [60, '60']].map(function (x) { return [x[0], x[1] + T(' ث', ' s')]; }), secs, function (x) { secs = x; }));
+      var ab = btn('b', T('إضافة', 'Add'), function () { var t = mi.value.trim().slice(0, 60); if (!t) { mi.focus(); return; } S.moves.push({ id: 'm' + uid(), name: t, secs: secs }); save(); render(); }, 'plus'); ab.setAttribute('data-act', 'move-add'); add.appendChild(ab);
+      v.appendChild(add);
+      v.appendChild(btn('b ghost sm', T('رجّع الحركات الأصلية', 'Restore the original moves'), function () { var own = S.moves.filter(function (z) { return !z.key; }); S.moves = defMoves().concat(own); save(); render(); }, 'refresh'));
+    }
     v.appendChild(el('h3', '', T('الشكل والصوت', 'Look and sound')));
-    v.appendChild(switchRow(T('صوت الاحتفال', 'Celebration sound'), T('بيتقفل لوحده لو الجهاز مضبوط على تقليل الحركة.', 'Stays off when the device asks for reduced motion.'), S.sound, function (on) { S.sound = on; save(); }));
-    v.appendChild(field(T('المظهر', 'Theme'), seg([['auto', T('زي الجهاز', 'Device')], ['light', T('فاتح', 'Light')], ['dark', T('غامق', 'Dark')]], S.theme, function (x) { S.theme = x; save(); applyTheme(); })));
+    v.appendChild(switchRow(T('صوت الاحتفال', 'Celebration sound'), T('بيتقفل لوحده لو الجهاز مضبوط على تقليل الحركة.', 'Stays off when the device asks for reduced motion.'), G.sound, function (on) { G.sound = on; save(); }));
+    v.appendChild(field(T('المظهر', 'Theme'), seg([['auto', T('زي الجهاز', 'Device')], ['light', T('فاتح', 'Light')], ['dark', T('غامق', 'Dark')]], G.theme, function (x) { G.theme = x; save(); applyTheme(); })));
     v.appendChild(el('h3', '', T('البيانات', 'Data')));
     v.appendChild(el('p', 'muted small', T('البيانات على الجهاز ده وفي مستندك الخاص على حسابك بس. مفيش إعلانات ولا تتبّع ولا مشاركة مع حد.', 'Data stays on this device and in your own private document on your account. No ads, no tracking, no sharing.')));
     var msg = el('p', 'muted small');
     var row = el('div', 'exp');
-    row.appendChild(btn('b', T('نسخة احتياطية', 'Copy backup'), function () { copyText(JSON.stringify(S), msg); }, 'copy'));
+    row.appendChild(btn('b', T('نسخة احتياطية', 'Copy backup'), function () { copyText(JSON.stringify(ROOT), msg); }, 'copy'));
     var lbl = el('label', 'b'), fi = el('input'); lbl.appendChild(icon('download')); lbl.appendChild(el('span', '', T('استرجاع', 'Restore')));
     fi.type = 'file'; fi.accept = '.json,.txt,application/json,text/plain'; fi.hidden = true;
-    fi.onchange = function () { var r = new FileReader(); r.onload = function () { try { var x = JSON.parse(r.result); if (valid(x)) { S = Object.assign(fresh(), x); save(); render(); toast(T('النسخة اترجعت.', 'Backup restored.')); } else msg.textContent = T('الملف ده مش نسخة من التطبيق.', 'That file is not a backup of this app.'); } catch (e) { msg.textContent = T('الملف ده مش نسخة من التطبيق.', 'That file is not a backup of this app.'); } }; if (fi.files[0]) r.readAsText(fi.files[0]); };
+    fi.onchange = function () { var r = new FileReader(); r.onload = function () { try { var x = JSON.parse(r.result); if (valid(x)) { setRoot(upgradeRoot(x)); save(); render(); toast(T('النسخة اترجعت.', 'Backup restored.')); } else msg.textContent = T('الملف ده مش نسخة من التطبيق.', 'That file is not a backup of this app.'); } catch (e) { msg.textContent = T('الملف ده مش نسخة من التطبيق.', 'That file is not a backup of this app.'); } }; if (fi.files[0]) r.readAsText(fi.files[0]); };
     lbl.appendChild(fi); row.appendChild(lbl); v.appendChild(row); v.appendChild(msg);
   }
 
   /* ---------- shell ---------- */
-  function applyTheme() { var d = document.documentElement; if (S.theme === 'light' || S.theme === 'dark') d.setAttribute('data-theme', S.theme); else d.removeAttribute('data-theme'); }
+  function applyTheme() { var d = document.documentElement; if (G.theme === 'light' || G.theme === 'dark') d.setAttribute('data-theme', G.theme); else d.removeAttribute('data-theme'); }
   function TABS() {
     return [['tasks', T('مهامي', 'Tasks'), 'list'], ['rewards', T('المكافآت', 'Rewards'), 'gift'], ['quran', T('القرآن', 'Quran'), 'quran'],
-      ['manage', S.approval ? T('المشرف', 'Supervisor') : T('الإعدادات', 'Settings'), S.approval ? (unlocked ? 'unlock' : 'lock') : 'sliders']];
+      ['manage', G.approval ? T('المشرف', 'Supervisor') : T('الإعدادات', 'Settings'), G.approval ? (unlocked ? 'unlock' : 'lock') : 'sliders']];
   }
-  function go(t) { if (t !== 'manage' && S.approval) unlocked = false; tab = t; closeModal(); render(); window.scrollTo(0, 0); }
+  function go(t) { if (t !== 'manage' && G.approval) unlocked = false; tab = t; closeModal(); render(); window.scrollTo(0, 0); }
   function render() {
     if (!root) return;
     var keep = M; clear(root); padKey = null; clearTimeout(lockT);
-    document.documentElement.lang = S.lang === 'en' ? 'en' : 'ar'; document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl';
+    document.documentElement.lang = G.lang === 'en' ? 'en' : 'ar'; document.documentElement.dir = G.lang === 'en' ? 'ltr' : 'rtl';
     applyTheme(); document.title = title();
     var hd = el('header', 'hd');
-    var br = el('div', 'brand'); var lg = el('span', 'logo'); lg.appendChild(icon('star', 'st', true)); br.appendChild(lg); br.appendChild(bdi(title(), 'ttl')); hd.appendChild(br);
+    var br = btn('brand who', null, profileSheet); br.setAttribute('data-act', 'profiles'); br.setAttribute('aria-label', T('الطفل: ', 'Child: ') + person() + T(' · تغيير', ' · switch'));
+    br.appendChild(avatar(S)); br.appendChild(bdi(person(), 'ttl')); if (ROOT.profiles.length > 1) br.appendChild(icon('down', 'chev'));
+    hd.appendChild(br);
     var right = el('div', 'hdr');
     var pill = el('span', 'hbal'); pill.appendChild(icon('star', 'st', true)); pill.appendChild(el('b', '', String(balance()))); pill.setAttribute('aria-label', T('النجوم: ', 'Stars: ') + balance()); right.appendChild(pill);
-    var lb = btn('lang', S.lang === 'en' ? 'عربي' : 'English', function () { S.lang = S.lang === 'en' ? 'ar' : 'en'; save(); closeModal(); render(); }); lb.setAttribute('lang', S.lang === 'en' ? 'ar' : 'en'); right.appendChild(lb);
+    var lb = btn('lang', G.lang === 'en' ? 'عربي' : 'English', function () { G.lang = G.lang === 'en' ? 'ar' : 'en'; save(); closeModal(); render(); }); lb.setAttribute('lang', G.lang === 'en' ? 'ar' : 'en'); right.appendChild(lb);
     hd.appendChild(right); root.appendChild(hd);
     var v = el('main', 'view v-' + tab); root.appendChild(v);
     ({ tasks: tasksView, rewards: rewardsView, quran: quranView, manage: manageView })[tab](v);
@@ -1105,7 +1795,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     TABS().forEach(function (t) {
       var b = btn('tb' + (t[0] === tab ? ' on' : ''), t[1], function () { go(t[0]); }, t[2]); b.setAttribute('data-tab', t[0]);
       if (t[0] === tab) b.setAttribute('aria-current', 'page');
-      if (t[0] === 'manage' && S.approval && pendingCount()) b.appendChild(el('i', 'dot'));
+      if (t[0] === 'manage' && G.approval && pendingCount()) b.appendChild(el('i', 'dot'));
       nav.appendChild(b);
     });
     root.appendChild(nav);
@@ -1116,17 +1806,20 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       if (e.key === 'Escape' && M) { closeModal(); return; }
       if (padKey && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) padKey(e);
     });
+    setInterval(tickStudy, 1000);
     ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
-    setInterval(function () { if (unlocked && S.approval && Date.now() - lastAct > 180000) { unlocked = false; if (tab === 'manage') { closeModal(); render(); } } }, 15000);
+    setInterval(function () { if (unlocked && G.approval && Date.now() - lastAct > 180000) { unlocked = false; if (tab === 'manage') { closeModal(); render(); } } }, 15000);
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { if (unlocked && S.approval) { unlocked = false; if (tab === 'manage') { closeModal(); render(); } } }
+      if (document.hidden) { if (unlocked && G.approval) { unlocked = false; if (tab === 'manage') { closeModal(); render(); } } }
       else if (store) store.load().then(adopt).catch(function () { });
     });
   }
 
   window.STAdam = {
+    _gendered: function () { return GEN; },
+    useDownloads: function (d) { DL = d || null; },   // masculine -> feminine pairs used so far (for tests)
     mount: function (r) {
-      root = r; var loc = loadLocal(); if (loc) S = Object.assign(fresh(), loc);
+      root = r; var loc = loadLocal(); if (loc) setRoot(loc);
       hook(); render();
     },
     useStore: function (s) { store = s; s.load().then(function (x) { if (x && valid(x)) adopt(x); else save(); }).catch(function () { }); }
@@ -1138,6 +1831,7 @@ STAdam.mount(document.getElementById('app'));
 (async function () {
   try {
     if (!window.claude || !claude.use) return;
+    claude.use('downloads').then(function (d) { STAdam.useDownloads(d); }, function () { });
     var db = await claude.use('db'), user = await claude.use('user');
     if (!db || !user) return;
     var id = await user.id(); if (!id) return;
