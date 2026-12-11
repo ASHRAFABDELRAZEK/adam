@@ -85,6 +85,8 @@ p{margin:6px 0}
 .task,.rw,.appr,.sur{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:10px}
 .task{display:flex;align-items:center;gap:12px;padding:12px}
 .task .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.more-btn{align-self:flex-start;margin-top:6px}
+.own-btn{margin-top:14px}
 .tn{font-weight:600;font-size:16.5px;overflow-wrap:anywhere}
 .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
 .meta .ok{color:var(--ok)} .meta .no{color:var(--bad)}
@@ -537,6 +539,11 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     S.claims.forEach(function (c) { if (c.task === t.id && periodOf(t, c.day) === p && (!best || c.at > best.at)) best = c; });
     return best;
   }
+  // how many times a task may count in its period (day or week): parent sets it per task; Quran and study default to 3
+  function repOf(t) { return t.rep || (t.key === 'quran' || t.key === 'study' ? 3 : 1); }
+  function periodClaims(t) { var p = periodOf(t, dkey()); return S.claims.filter(function (c) { return c.task === t.id && periodOf(t, c.day) === p && c.st !== 'r'; }); }
+  function canMore(t) { return periodClaims(t).length < repOf(t); }
+  function moreLabel(t) { return t.key === 'quran' ? T('سورة أو آيات تانية', 'Another surah or verses') : t.key === 'study' ? T(GN('ذاكرت جزء تاني', 'ذاكرتي جزء تاني'), 'Studied another part') : T('مرة كمان', 'One more time'); }
   function activeDays() { var d = {}; S.claims.forEach(function (c) { if (c.st === 'a') d[c.day] = 1; }); return d; }
   function streak() {
     // a day counts when any task was counted; one missed day per week (Sat–Fri) is forgiven
@@ -844,6 +851,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     if (extra) Object.assign(c, extra);
     var prev = lastClaim(t); if (prev && prev.st === 'r') c.back = true;
     S.claims.push(c);
+    if (c.st === 'a') adoptOwn(c);
     if (c.st === 'a' && c.surah) S.quran.push({ id: uid(), day: c.day, surah: c.surah, verses: c.verses, claim: c.id });
     var nb = c.st === 'a' ? checkBadges() : [];
     if (c.key === 'study') S.run = null;
@@ -853,6 +861,13 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       setTimeout(function () { toast(T('اتحسبت: ', 'Counted: ') + nm(c), function () { undoClaim(c.id); }); }, 300);
     } else toast(T('اتبعتت للمشرف. النجوم بتتحسب بعد الموافقة.', 'Sent for approval. Stars are added once approved.'));
     if (c.key === 'study' && S.breaks.on) setTimeout(function () { if (!M) breakOffer(); }, c.st === 'a' ? (RM.matches ? 2600 : 3300) + (nb.length ? 1000 : 0) : 900);
+  }
+  function adoptOwn(c) {   // the child's own task, marked «every day», joins the task list once it is counted
+    if (!c.suggest || c.adopted) return;
+    var n = (c.name || '').trim(); if (!n) return;
+    var ex = S.tasks.filter(function (t) { return (t.name || '').trim() === n; })[0];
+    if (!ex) { ex = { id: 't' + uid(), name: n, grp: c.grp, icon: c.icon, hue: c.hue, stars: 1, freq: 'd', on: true, own: true }; S.tasks.push(ex); }
+    c.task = ex.id; c.adopted = true;   // today's entry counts for the new task, so it shows as done today
   }
   function undoClaim(id) {
     S.claims = S.claims.filter(function (c) { return c.id !== id; });
@@ -868,6 +883,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     c.st = st; c.dec = Date.now(); c.seen = false;
     if (extra) Object.assign(c, extra);
     if (st === 'a' && c.surah) S.quran.push({ id: uid(), day: c.day, surah: c.surah, verses: c.verses, claim: c.id });
+    if (st === 'a') adoptOwn(c);
     var nb = st === 'a' ? checkBadges() : [];
     save(); closeModal(); render();
     if (st === 'a') celebrate(c.stars, T('اتحسبت لـ', 'Added for ') + person(), null, nb);
@@ -907,7 +923,9 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     modal(function (m) {
       m.appendChild(el('h3', '', T('المذاكرة كانت قد إيه؟', 'How long was the study session?')));
       m.appendChild(seg(opts.map(function (x) { return [x[0], x[1] + T(' د', ' min')]; }), min, function (v) { min = v; }, 'mins'));
-      m.appendChild(btn('b pri wide', G.approval ? T(GN('ابعت للموافقة', 'ابعتي للموافقة'), 'Send for approval') : T(GN('سجّل', 'سجّلي'), 'Save'), function () { markDone(t, { min: min }); }, 'check'));
+      var wh = el('input', 'inp'); wh.maxLength = 40; wh.placeholder = T('مثلاً: علوم الدرس التاني', 'e.g. Science, lesson 2'); wh.setAttribute('data-f', 'what');
+      m.appendChild(field(T(GN('ذاكرت إيه؟ (اختياري)', 'ذاكرتي إيه؟ (اختياري)'), 'What did you study? (optional)'), wh));
+      m.appendChild(btn('b pri wide', G.approval ? T(GN('ابعت للموافقة', 'ابعتي للموافقة'), 'Send for approval') : T(GN('سجّل', 'سجّلي'), 'Save'), function () { var w = wh.value.trim().slice(0, 40); markDone(t, w ? { min: min, what: w } : { min: min }); }, 'check'));
     });
   }
   function quranSheet(o) {   // o.task: user marks Quran done · o.claim: supervisor approves · neither: record only (no stars)
@@ -988,9 +1006,15 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     var tx = el('div', 'tx'); tx.appendChild(bdi(nm(t), 'tn'));
     var meta = el('div', 'meta'); meta.appendChild(t.stars > 0 ? starNum('+' + t.stars) : el('span', 'praise', T('تشجيع', 'Praise')));
     if (t.freq === 'w') meta.appendChild(el('span', 'wk', T('أسبوعي', 'Weekly')));
-    if (st === 'a') meta.appendChild(el('span', 'ok', T('اتحسبت', 'Counted') + (lc.min ? ' · ' + minTxt(lc.min) : '') + (lc.surah ? ' · ' + surName(lc.surah) : '')));
+    var pcs = periodClaims(t), na = pcs.filter(function (c) { return c.st === 'a'; });
+    if (st === 'a' || (st === 'p' && na.length)) {
+      var det = na.map(function (c) { return c.surah ? surName(c.surah) + ' (' + c.verses + ')' : c.min ? minTxt(c.min) + (c.what ? ' ' + c.what : '') : c.what || ''; }).filter(Boolean);
+      meta.appendChild(el('span', 'ok', T('اتحسبت', 'Counted') + (na.length > 1 ? ' ×' + na.length : '') + (det.length ? ' · ' + det.join('، ') : '')));
+    }
     else if (st === 'r') meta.appendChild(el('span', 'no', T('ما اتوافقش المرة دي', 'Not approved this time')));
-    tx.appendChild(meta); card.appendChild(tx);
+    tx.appendChild(meta);
+    if ((st === 'a' || st === 'p') && canMore(t)) { var mb = btn('b sm more-btn', moreLabel(t), function () { doneTap(t); }, 'plus'); mb.setAttribute('data-act', 'more'); tx.appendChild(mb); }
+    card.appendChild(tx);
     if (st === 'a') { var d = el('span', 'pill ok'); d.appendChild(icon('check')); d.appendChild(el('span', '', T('تمام', 'Completed'))); card.appendChild(d); }
     else if (st === 'p') { var w = el('span', 'pill wait'); w.appendChild(icon('hourglass')); w.appendChild(el('span', '', T('في الانتظار', 'Waiting'))); card.appendChild(w); }
     else { var b = btn('b pri done-btn', T('خلصت', 'Done'), function () { doneTap(t); }, 'check'); b.setAttribute('data-act', 'done'); card.appendChild(b); }
@@ -1003,7 +1027,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     var tx = el('span', 'tx'); tx.appendChild(bdi(nm(t), 'tn'));
     tx.appendChild(t.stars > 0 ? starNum('+' + t.stars) : el('span', 'praise', T('تشجيع', 'Praise'))); b.appendChild(tx);
     var mk = el('span', 'mk'); mk.appendChild(icon(st === 'a' ? 'check' : st === 'p' ? 'hourglass' : 'plus')); b.appendChild(mk);
-    if (st === 'a' || st === 'p') { b.disabled = true; b.setAttribute('aria-label', nm(t) + ' · ' + (st === 'a' ? T('اتحسبت', 'Counted') : T('في الانتظار', 'Waiting'))); }
+    if ((st === 'a' || st === 'p') && !canMore(t)) { b.disabled = true; b.setAttribute('aria-label', nm(t) + ' · ' + (st === 'a' ? T('اتحسبت', 'Counted') : T('في الانتظار', 'Waiting'))); }
     else { b.setAttribute('data-act', 'done'); b.setAttribute('aria-label', nm(t) + ' · ' + T('خلصت', 'Done')); b.onclick = function () { doneTap(t); }; }
     return b;
   }
@@ -1029,6 +1053,23 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       v.appendChild(sec);
     });
     if (!any) v.appendChild(el('p', 'muted', T('مفيش مهام. الإضافة من الإعدادات.', 'No tasks yet. Add some in Settings.')));
+    var ob = btn('b wide own-btn', T('مهمة من عندي', 'A task of my own'), ownSheet, 'plus'); ob.setAttribute('data-act', 'own-task'); v.appendChild(ob);
+  }
+  function ownSheet() {
+    var grp = 'help', daily = false, IC = { study: 'notebook', quran: 'quran', help: 'heart' };
+    modal(function (m) {
+      m.appendChild(el('h3', '', T(GN('عملت حاجة حلوة مش في القايمة؟', 'عملتي حاجة حلوة مش في القايمة؟'), 'Did something good that is not on the list?')));
+      var name = el('input', 'inp'); name.maxLength = 40; name.placeholder = T('مثلاً: قريت قصة لوحدي', 'e.g. Read a story by myself'); name.setAttribute('data-f', 'own-name');
+      m.appendChild(field(T('المهمة', 'The task'), name));
+      m.appendChild(field(T('المجموعة', 'Group'), seg(GROUPS.filter(function (g) { return g[0] !== 'move'; }).map(function (g) { return [g[0], T(g[1], g[2])]; }), grp, function (v) { grp = v; }, 'grps')));
+      m.appendChild(switchRow(T(GN('عايز أعملها كل يوم', 'عايزة أعملها كل يوم'), 'I want to do it every day'), G.approval ? T('لو اتوافق عليها هتتضاف لمهامك.', 'If approved, it joins your tasks.') : T('هتتضاف لمهامك.', 'It will join your tasks.'), false, function (on) { daily = on; }));
+      var err = el('p', 'pinmsg'); m.appendChild(err);
+      var go = btn('b pri wide', G.approval ? T(GN('ابعت للموافقة', 'ابعتي للموافقة'), 'Send for approval') : T(GN('سجّل', 'سجّلي'), 'Save'), function () {
+        var n = name.value.trim().slice(0, 40); if (!n) { err.textContent = T(GN('اكتب المهمة الأول.', 'اكتبي المهمة الأول.'), 'Write the task first.'); return; }
+        markDone({ id: 'own' + uid(), key: '', grp: grp, name: n, icon: IC[grp], hue: 4, stars: 1 }, { own: true, suggest: daily });
+      }, 'check');
+      go.setAttribute('data-act', 'own-ok'); m.appendChild(go);
+    });
   }
 
   /* ---------- movement breaks + study timer ---------- */
@@ -1489,7 +1530,8 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var tp = el('div', 'rtop'); tp.appendChild(badge(c.icon, c.hue));
       var tx = el('div', 'tx'); tx.appendChild(bdi(nm(c), 'tn'));
       var meta = [c.day === dkey() ? T('النهارده', 'Today') : wday(c.day) + ' ' + dshow(c.day)];
-      if (c.min) meta.push(minTxt(c.min)); if (c.surah) meta.push(surName(c.surah) + ' · ' + versesTxt(c.verses));
+      if (c.min) meta.push(minTxt(c.min)); if (c.what) meta.push(c.what); if (c.surah) meta.push(surName(c.surah) + ' · ' + versesTxt(c.verses));
+      if (c.own) meta.push(T(GN('مهمة من عنده', 'مهمة من عندها'), 'Own task')); if (c.suggest) meta.push(T(GN('عايز يعملها كل يوم', 'عايزة تعملها كل يوم'), 'Wants it every day'));
       tx.appendChild(el('small', 'muted', meta.join(' · '))); tp.appendChild(tx); tp.appendChild(starNum('+' + c.stars)); card.appendChild(tp);
       var row = el('div', 'row');
       var note = el('input', 'inp note'); note.maxLength = 80; note.placeholder = T('كلمة تشجيع (اختياري)', 'A word of encouragement (optional)'); note.setAttribute('data-f', 'note'); card.appendChild(note);
@@ -1522,7 +1564,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     return r;
   }
   function tasksAdmin(v) {
-    v.appendChild(el('p', 'muted', T('المهام اليومية بتتعمل مرة في اليوم، والأسبوعية مرة في الأسبوع (من السبت للجمعة).', 'Daily tasks count once a day, weekly tasks once a week (Saturday to Friday).')));
+    v.appendChild(el('p', 'muted', T('المهام اليومية بتتحسب في اليوم، والأسبوعية في الأسبوع (من السبت للجمعة)، بعدد المرات اللي في إعدادات كل مهمة. القرآن والمذاكرة 3 مرات، والباقي مرة.', 'Daily tasks count per day, weekly tasks per week (Saturday to Friday), as many times as each task allows. Quran and study: 3 times; the rest: once.')));
     GROUPS.forEach(function (g) { var l = S.tasks.filter(function (t) { return grpOf(t) === g[0]; }); if (!l.length) return; v.appendChild(el('h3', '', T(g[1], g[2]))); l.forEach(function (t) { v.appendChild(adminRow(t, 'task')); }); });
     var a = btn('b wide', T('مهمة جديدة', 'New task'), function () { editSheet('task', null); }, 'plus'); a.setAttribute('data-act', 'new-task'); v.appendChild(a);
   }
@@ -1558,6 +1600,8 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
         stWrap.appendChild(field(T('كام نجمة؟', 'Stars'), stepper(d.stars || keep, 1, 50, 1, function (v) { d.stars = v; keep = v; }, T('كام نجمة؟', 'Stars'))));
         stWrap.hidden = d.stars === 0; m.appendChild(stWrap);
         m.appendChild(field(T('بتتكرر', 'Repeats'), seg([['d', T('كل يوم', 'Daily')], ['w', T('كل أسبوع', 'Weekly')]], d.freq, function (v) { d.freq = v; })));
+        d.rep = repOf(d); var rs = stepper(d.rep, 1, 10, 1, function (v) { d.rep = v; }, T('تتحسب كام مرة؟', 'Times it can count')); rs.setAttribute('data-f', 'rep');
+        m.appendChild(field(T('تتحسب كام مرة في اليوم أو الأسبوع؟', 'How many times can it count per day or week?'), rs));
         if (x) m.appendChild(switchRow(T('شغّالة', 'Active'), T('المهمة الموقّفة ما بتظهرش في المهام.', 'An inactive task is hidden from the list.'), d.on, function (on) { d.on = on; }));
       } else {
         var tg = el('div', 'types'); tg.setAttribute('role', 'radiogroup'); tg.setAttribute('aria-label', T('النوع', 'Type'));
@@ -1624,7 +1668,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   }
   function detailTable(w) {
     var head = [T('التاريخ', 'Date'), T('المهمة', 'Task'), T('النجوم', 'Stars'), T('الدقايق', 'Minutes'), T('السورة', 'Surah'), T('الآيات', 'Verses')];
-    var rows = w.done.map(function (c) { return [dshow(c.day), nm(c), c.stars, c.min || '', c.surah ? surName(c.surah) : '', c.verses || '']; });
+    var rows = w.done.map(function (c) { return [dshow(c.day), nm(c) + (c.what ? ' — ' + c.what : ''), c.stars, c.min || '', c.surah ? surName(c.surah) : '', c.verses || '']; });
     w.moves.forEach(function (m) { rows.push([dshow(m.d), T('استراحة حركة', 'Movement break'), m.stars, '', '', '']); });
     return { head: head, rows: rows };
   }
