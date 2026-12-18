@@ -242,6 +242,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
 .dots i.on{background:var(--pri);border-color:var(--pri)}
 .dots.shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.gate{max-width:420px;margin:0 auto;padding:8vh 20px 24px;text-align:center}.gate .fld{text-align:start}.gate h2{font-size:20px;margin:6px 0}.gatet{font-size:26px;margin:8px 0 14px}.gatelogo{width:72px;height:72px;margin:0 auto;border-radius:22px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}.gatelogo svg{width:40px;height:40px}.gatelang{margin-top:10px}
 .pinmsg{color:var(--bad);text-align:center;min-height:24px;font-size:14px;margin:2px 0 6px}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center;margin:6px 0 4px}
 .key{height:60px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:600;display:grid;place-items:center;box-shadow:var(--shadow)}
@@ -538,38 +539,64 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       }).catch(function () { });
     });
   }
-  function codeSheet() {
+  function needGate() { return !!endpoint() && !(G.fam && S.code); }   // sign-in page first: no code on this device yet
+  function codeSheet() { modal(function (m) { codeForm(m, false); }); }
+  function gateView(v) {
+    var box = el('div', 'gate'); v.appendChild(box);
+    codeForm(box, true);
+  }
+  function codeForm(m, gate) {
     var fam = G.fam || '', code = '';
-    modal(function (m) {
-      m.appendChild(el('h3', '', T('الدخول بالكود', 'Sign in with a code')));
+    function done(msgT) { tab = 'tasks'; save(); closeModal(); render(); toast(msgT); cloudSoon(); }
+    function start() {
+      clear(m); if (gate) { var lg = el('div', 'gatelogo'); lg.appendChild(icon('star', 'st', true)); m.appendChild(lg); m.appendChild(el('h1', 'gatet', title())); }
+      m.appendChild(el(gate ? 'h2' : 'h3', '', T('الدخول بالكود', 'Sign in with a code')));
       m.appendChild(el('p', 'muted small', T('نفس الكود على أي موبايل بيجيب نفس التقدّم والإعدادات.', 'The same code on any phone brings the same progress and settings.')));
-      var fI = el('input', 'inp'), cI = el('input', 'inp'), msg = el('p', 'pinmsg');
-      fI.value = fam; fI.maxLength = 20; fI.inputMode = 'numeric'; fI.dir = 'ltr'; fI.setAttribute('data-f', 'fam');
-      cI.maxLength = 20; cI.inputMode = 'numeric'; cI.dir = 'ltr'; cI.setAttribute('data-f', 'code');
+      var fI = el('input', 'inp'), cI = el('input', 'inp'), msg = el('p', 'pinmsg'); msg.setAttribute('role', 'alert');
+      fI.value = fam; fI.maxLength = 20; fI.inputMode = 'numeric'; fI.dir = 'ltr'; fI.setAttribute('data-f', 'fam'); fI.autocomplete = 'off';
+      cI.maxLength = 20; cI.inputMode = 'numeric'; cI.dir = 'ltr'; cI.setAttribute('data-f', 'code'); cI.autocomplete = 'off';
       m.appendChild(field(T('كود العيلة', 'Family code'), fI)); m.appendChild(field(T('كود الطفل', 'Child code'), cI)); m.appendChild(msg);
       var go = btn('b pri wide', T('دخول', 'Sign in'), function () {
         fam = fI.value.trim(); code = cI.value.trim();
         if (!CODE_RE.test(fam) || !CODE_RE.test(code)) { msg.textContent = T('اكتب كود العيلة وكود الطفل.', 'Enter the family code and the child code.'); return; }
         if (!endpoint()) { msg.textContent = T('الدخول بالكود مش متفعّل لسه.', 'Code sign-in is not set up yet.'); return; }
+        var here = ROOT.profiles.filter(function (q) { return q.code === code; })[0];
+        if (here && G.fam === fam) { switchTo(here.id); done(T('أهلاً ', 'Welcome ') + pname(here)); return; }   // already on this device
         go.disabled = true; msg.textContent = T('بيدوّر…', 'Looking…');
         post({ act: 'load', fam: fam, code: code }).then(function (j) {
           go.disabled = false;
           if (!j || !j.ok) { msg.textContent = T('حصلت مشكلة. جرّب تاني.', 'Something went wrong. Try again.'); return; }
           if (j.found) {
             var x; try { x = putProfile(JSON.parse(j.state), code); } catch (e) { msg.textContent = T('البيانات مش مقروءة.', 'Could not read the data.'); return; }
-            G.fam = fam; switchTo(x.id); tab = 'tasks'; save(); closeModal(); render(); toast(T('أهلاً ', 'Welcome ') + pname(x));
-          } else {
-            var taken = ROOT.profiles.filter(function (q) { return q.code === code; })[0];
-            clear(m); m.appendChild(el('h3', '', T('كود جديد', 'A new code')));
-            m.appendChild(el('p', 'muted', T('الكود ده مش متسجّل قبل كده. تربطه بـ', 'This code is new. Link it to ') + person() + T(' اللي على الجهاز ده؟ تقدّمه هيتحفظ تحت الكود.', ' on this device? The progress will be kept under the code.')));
-            var row = el('div', 'row');
-            var yes = btn('b pri', T('اربط', 'Link'), function () { if (taken && taken !== S) delete taken.code; G.fam = fam; S.code = code; S.at = Date.now(); save(); closeModal(); render(); toast(T('الكود اتربط. التقدّم بيتحفظ.', 'Code linked. Progress is being saved.')); }, 'check'); yes.setAttribute('data-act', 'code-link');
-            row.appendChild(yes); row.appendChild(btn('b', T('رجوع', 'Back'), closeModal)); m.appendChild(row);
-          }
-        }).catch(function () { go.disabled = false; msg.textContent = T('مفيش نت. جرّب تاني.', 'No connection. Try again.'); });
+            G.fam = fam; switchTo(x.id); done(T('أهلاً ', 'Welcome ') + pname(x));
+          } else fresh1();
+        }).catch(function () { go.disabled = false; msg.textContent = T('مفيش نت. أول دخول بالكود محتاج نت.', 'No connection. The first sign-in needs the internet.'); });
       }, 'unlock');
       go.setAttribute('data-act', 'code-ok'); m.appendChild(go);
-    });
+      [fI, cI].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); }); });
+      if (gate) { var lb = btn('b wide gatelang', G.lang === 'en' ? 'عربي' : 'English', function () { G.lang = G.lang === 'en' ? 'ar' : 'en'; save(); render(); }); m.appendChild(lb); }
+    }
+    function take(pf) { ROOT.profiles.forEach(function (q) { if (q !== pf && q.code === code) delete q.code; }); G.fam = fam; pf.code = code; pf.at = Date.now(); switchTo(pf.id); }
+    function fresh1() {   // the code is not in the cloud yet: link it to a child on this device, or start a new child
+      clear(m); m.appendChild(el(gate ? 'h2' : 'h3', '', T('كود جديد', 'A new code')));
+      m.appendChild(el('p', 'muted', T('الكود ', 'The code ') + fam + ' / ' + code + T(' مش متسجّل قبل كده. هو بتاع مين؟', ' is new. Whose is it?')));
+      var free = ROOT.profiles.filter(function (q) { return !q.code; });
+      free.forEach(function (q) {
+        var bb = btn('b pri wide', T('اربطه بـ', 'Link it to ') + pname(q) + T(' اللي على الجهاز ده (تقدّمه يتحفظ تحت الكود)', ' on this device (keeps the progress)'), function () { take(q); done(T('الكود اتربط. التقدّم بيتحفظ.', 'Code linked. Progress is saved.')); });
+        bb.setAttribute('data-act', 'code-link'); bb.style.marginBottom = '8px'; m.appendChild(bb);
+      });
+      var ni = el('input', 'inp'); ni.maxLength = 24; ni.placeholder = T('الاسم', 'Name'); ni.setAttribute('data-f', 'gname'); var g = 'm';
+      m.appendChild(el('p', 'muted small', T('أو طفل جديد بالكود ده:', 'Or a new child with this code:')));
+      m.appendChild(field(T('الاسم', 'Name'), ni));
+      m.appendChild(field(T('ولد ولا بنت؟', 'Boy or girl?'), seg([['m', T('ولد', 'Boy')], ['f', T('بنت', 'Girl')]], g, function (x) { g = x; }, 'gseg')));
+      var er = el('p', 'pinmsg'); m.appendChild(er);
+      var nb = btn('b wide', T('طفل جديد', 'New child'), function () {
+        var nm = ni.value.trim().slice(0, 24); if (!nm) { er.textContent = T('الاسم مطلوب.', 'A name is needed.'); ni.focus(); return; }
+        var np = fresh(); np.name = nm; np.gender = g; ROOT.profiles = ROOT.profiles.filter(function (q) { return q.code || (q.name || '').trim() || (q.claims || []).length || (q.quran || []).length || (q.reqs || []).length || (q.moved || []).length; }); ROOT.profiles.push(np); take(np); done(T('أهلاً ', 'Welcome ') + nm);
+      }, 'check'); nb.setAttribute('data-act', 'code-new'); m.appendChild(nb);
+      var bk = btn('b wide', T('رجوع', 'Back'), start); bk.style.marginTop = '8px'; m.appendChild(bk);
+    }
+    start();
   }
   /* ---------- parent follow-up sheet (optional): every task, own note, Quran record, break and reward is sent as a
      row to a Google Sheet through the parent's own Apps Script web app. Off until the parent sets the link. ---------- */
@@ -2064,6 +2091,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     var keep = M; clear(root); padKey = null; clearTimeout(lockT);
     document.documentElement.lang = G.lang === 'en' ? 'en' : 'ar'; document.documentElement.dir = G.lang === 'en' ? 'ltr' : 'rtl';
     applyTheme(); document.title = title();
+    if (needGate()) { closeModal(); var gv = el('main', 'view v-gate'); root.appendChild(gv); gateView(gv); return; }
     var hd = el('header', 'hd');
     var br = btn('brand who', null, profileSheet); br.setAttribute('data-act', 'profiles'); br.setAttribute('aria-label', T('الطفل: ', 'Child: ') + person() + T(' · تغيير', ' · switch'));
     br.appendChild(avatar(S)); br.appendChild(bdi(person(), 'ttl')); if (ROOT.profiles.length > 1) br.appendChild(icon('down', 'chev'));
