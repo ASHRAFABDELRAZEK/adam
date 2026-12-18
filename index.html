@@ -175,6 +175,23 @@ p{margin:6px 0}
 .fl{font-size:14px;font-weight:600;color:var(--mute)}
 .inp,.sel{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:46px;font-size:16px}
 .sel{appearance:auto}
+.tad{width:100%;min-height:84px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips .b.on{background:var(--h2);color:#fff;border-color:var(--h2)}
+.bulk{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.bulk label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15.5px;cursor:pointer}
+.bulk label:last-child{border-bottom:0}
+.bulk input{width:22px;height:22px;flex:none;accent-color:var(--h2)}
+.bulk .sno{min-width:30px;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13.5px}
+.bulk .cnt{margin-inline-start:auto;color:var(--mute);font-size:13px}
+.bulk label.had{opacity:.6}
+.dlog{list-style:none;padding:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dlog li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.dlog li:last-child{border-bottom:0}
+.dlog .tx{flex:1;min-width:0}
+.dlog .tx b{display:block;font-size:15px}
+.dlog .tx small{display:block;color:var(--mute);font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.syncst{font-size:13.5px;color:var(--mute);margin:8px 0}
 .ta{width:100%;height:180px;border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,monospace;direction:ltr;background:var(--bg)}
 .icons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .icb{aspect-ratio:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:grid;place-items:center;color:var(--ink)}
@@ -457,7 +474,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   /* ---------- state ---------- */
-  function freshG() { return { lang: 'ar', theme: 'auto', sound: true, title: '', approval: false, pin: null, pinFail: { n: 0, until: 0 } }; }
+  function freshG() { return { lang: 'ar', theme: 'auto', sound: true, title: '', approval: false, pin: null, pinFail: { n: 0, until: 0 }, sync: '' }; }
   function fresh() {   // one child's profile
     return {
       id: 'p' + uid(), name: '', gender: 'm',
@@ -480,10 +497,62 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     ROOT.updatedAt = Date.now();
     try { localStorage.setItem(CONFIG.key, JSON.stringify(ROOT)); } catch (e) { }
     if (store) { clearTimeout(saveT); saveT = setTimeout(function () { store.save(ROOT).catch(function () { }); }, 1200); }
+    syncSoon();
+  }
+  /* ---------- parent follow-up sheet (optional): every task, own note, Quran record, break and reward is sent as a
+     row to a Google Sheet through the parent's own Apps Script web app. Off until the parent sets the link. ---------- */
+  var SYNC_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/, syncT = null, syncBusy = false, syncInfo = { at: 0, err: '' };
+  function syncedMap() { try { return JSON.parse(localStorage.getItem(CONFIG.key + '-sync') || '{}'); } catch (e) { return {}; } }
+  function nmAr(x) { return (x.name || '').trim() || (DEF[x.key] ? DEF[x.key][0] : ''); }
+  function hm(at) { if (!at) return ''; var d = new Date(at); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function syncRows() {
+    var rows = [], GA = { study: 'مذاكرة', quran: 'قرآن', help: 'مساعدة وخير', move: 'حركة' };
+    ROOT.profiles.forEach(function (p) {
+      var who = (p.name || '').trim() || CONFIG.name[0];
+      (p.claims || []).forEach(function (c) {
+        rows.push([c.id, who, dshow(c.day), hm(c.at), c.own ? 'مهمة من عنده' : 'مهمة', GA[c.grp] || '', nmAr(c), c.stars || 0, ({ a: 'اتحسبت', p: 'مستنية الموافقة', r: 'ما اتوافقش' })[c.st] || '', c.surah ? SUR_AR[c.surah - 1] : '', c.verses || '', c.min || '', [c.what, c.desc].filter(Boolean).join(' — ')]);
+      });
+      (p.quran || []).forEach(function (q) { if (!q.claim) rows.push([q.id, who, dshow(q.day), hm(q.at), 'تسجيل حفظ', 'قرآن', q.bulk ? 'سورة كاملة' : 'حفظ قديم', 0, 'اتسجّل', SUR_AR[q.surah - 1], q.verses, '', '']); });
+      (p.moved || []).forEach(function (m) { rows.push([m.id, who, dshow(m.d), hm(m.at), 'استراحة حركة', 'حركة', 'استراحة حركة', m.stars || 0, 'اتحسبت', '', '', '', '']); });
+      (p.reqs || []).forEach(function (q) { rows.push([q.id, who, dshow(q.day), hm(q.at), 'مكافأة', '', nmAr(q), -(q.cost || 0), ({ g: 'اتصرفت', p: 'مستنية الموافقة', d: 'اتأجلت' })[q.st] || '', '', '', '', '']); });
+    });
+    return rows;
+  }
+  function syncPending() {
+    var done = syncedMap(), rows = syncRows(), live = {}, out = [];
+    rows.forEach(function (r) { var h = JSON.stringify(r); live[r[0]] = 1; if (done[r[0]] !== h) out.push({ r: r, h: h }); });
+    Object.keys(done).forEach(function (id) { if (!live[id] && done[id] !== 'x') out.push({ r: [id], h: 'x', del: true }); });
+    return out;
+  }
+  function syncSoon() { if (!G.sync) return; clearTimeout(syncT); syncT = setTimeout(syncNow, 2500); }
+  function syncNow(cb) {
+    if (!G.sync || !SYNC_RE.test(G.sync) || syncBusy) { if (cb) cb(false); return; }
+    var out = syncPending().slice(0, 300);
+    if (!out.length) { syncInfo = { at: Date.now(), err: '' }; if (cb) cb(true); return; }
+    syncBusy = true;
+    fetch(G.sync, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: 'adam', rows: out.filter(function (o) { return !o.del; }).map(function (o) { return o.r; }), gone: out.filter(function (o) { return o.del; }).map(function (o) { return o.r[0]; }) }) })
+      .then(function (x) { return x.json(); })
+      .then(function (j) {
+        syncBusy = false;
+        if (!j || !j.ok) throw new Error('bad');
+        var done = syncedMap(); out.forEach(function (o) { done[o.r[0]] = o.h; });
+        try { localStorage.setItem(CONFIG.key + '-sync', JSON.stringify(done)); } catch (e) { }
+        syncInfo = { at: Date.now(), err: '' }; if (cb) cb(true);
+        if (syncPending().length) syncSoon();
+      })
+      .catch(function () { syncBusy = false; syncInfo = { at: syncInfo.at, err: 'net' }; if (cb) cb(false); });
+  }
+  function syncSetup() {   // a parent opens the app once with ?sync=<web app link> to turn follow-up on for this device
+    try {
+      var q = new URLSearchParams(location.search), u = q.get('sync');
+      if (u && SYNC_RE.test(u)) { G.sync = u; save(); q.delete('sync'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(function () { toast(T('المتابعة اتفعّلت على الجهاز ده.', 'Follow-up is on for this device.')); }, 600); }
+    } catch (e) { }
+    window.addEventListener('online', syncSoon);
+    syncSoon();
   }
   // v1 = one person's state (first versions of the app); v2 = shared settings + several child profiles
   function valid(x) { return x && ((x.v === 1 && Array.isArray(x.tasks) && Array.isArray(x.claims)) || (x.v === 2 && Array.isArray(x.profiles) && x.profiles.length > 0)); }
-  var SHARED = ['lang', 'theme', 'sound', 'title', 'approval', 'pin', 'pinFail'];
+  var SHARED = ['lang', 'theme', 'sound', 'title', 'approval', 'pin', 'pinFail', 'sync'];
   function upgradeRoot(x) {
     x = JSON.parse(JSON.stringify(x));
     if (x.v === 1) {   // the existing single user becomes the first profile (Adam, boy); nothing is dropped
@@ -939,19 +1008,91 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       sel.onchange = function () { sur = +sel.value || 0; var mx = sur ? AYAT[sur - 1] : 286; if (vs > mx) vs = mx; rebuild(); go.disabled = !sur; };
       m.appendChild(field(T('السورة', 'Surah'), sel));
       var holder = el('div');
-      function rebuild() { clear(holder); st = stepper(vs, 1, sur ? AYAT[sur - 1] : 286, 1, function (v) { vs = v; }, T('عدد الآيات', 'Number of verses')); holder.appendChild(field(T('عدد الآيات', 'Number of verses'), st)); }
+      function rebuild() {
+        clear(holder); st = stepper(vs, 1, sur ? AYAT[sur - 1] : 286, 1, function (v) { vs = v; }, T('عدد الآيات', 'Number of verses')); holder.appendChild(field(T('عدد الآيات', 'Number of verses'), st));
+        if (sur) { var left = Math.max(1, AYAT[sur - 1] - (quranBySurah()[sur] || 0)); var wb = btn('b sm', T('السورة كلها', 'The whole surah') + ' (' + left + ')', function () { vs = left; rebuild(); }, 'check'); wb.setAttribute('data-act', 'whole-surah'); wb.style.marginTop = '8px'; holder.appendChild(wb); }
+      }
       rebuild(); m.appendChild(holder);
       var label = c ? T('موافقة', 'Approve') + ' (+' + c.stars + ')' : o.task ? (G.approval ? T(GN('ابعت للموافقة', 'ابعتي للموافقة'), 'Send for approval') : T(GN('سجّل', 'سجّلي'), 'Save')) : T('تسجيل الحفظ', 'Record');
       go = btn('b pri wide', label, function () {
         if (!sur) return;
         if (c) decide(c, 'a', Object.assign({ surah: sur, verses: vs }, o.note || {}));
         else if (o.task) markDone(o.task, { surah: sur, verses: vs });
-        else { S.quran.push({ id: uid(), day: dkey(), surah: sur, verses: vs }); var nb = checkBadges(); save(); closeModal(); render(); if (nb.length) celebrate(0, T('وسام جديد', 'New badge'), null, nb); else toast(T('اتسجّل الحفظ.', 'Memorizing recorded.')); }
+        else { S.quran.push({ id: uid(), day: dkey(), at: Date.now(), surah: sur, verses: vs }); var nb = checkBadges(); save(); closeModal(); render(); if (nb.length) celebrate(0, T('وسام جديد', 'New badge'), null, nb); else toast(T('اتسجّل الحفظ.', 'Memorizing recorded.')); }
       }, 'check');
       go.disabled = !sur; go.setAttribute('data-act', 'quran-ok');
       m.appendChild(go);
       if (!o.task && !c) m.appendChild(el('p', 'muted small c', T('التسجيل ده للمتابعة بس، من غير نجوم.', 'This is a record only; it earns no stars.')));
     });
+  }
+  var QSETS = [['جزء عمّ', 'Juz Amma', 78, 114], ['جزء تبارك', 'Juz Tabarak', 67, 77], ['جزء قد سمع', 'Juz Qad Sami', 58, 66], ['الفاتحة', 'Al-Fatihah', 1, 1]];
+  function bulkSheet() {   // record whole surahs at once (a full juz, or any picked surahs); a record only, no stars
+    var by = quranBySurah(), pick = {}, boxes = {}, chips = [];
+    function had(s) { return (by[s] || 0) >= AYAT[s - 1]; }
+    modal(function (m) {
+      m.appendChild(el('h3', '', T(GN('حفظت سور كاملة', 'حفظتي سور كاملة'), 'Whole surahs memorized')));
+      m.appendChild(el('p', 'muted small', T(GN('اختار جزء كامل أو علّم على السور اللي حافظها كلها.', 'اختاري جزء كامل أو علّمي على السور اللي حافظاها كلها.'), 'Pick a whole juz, or tick the surahs memorized in full.')));
+      var cr = el('div', 'chips'), cnt = el('p', 'syncst'), go;
+      function refresh() {
+        var n = Object.keys(pick).length, v = 0; Object.keys(pick).forEach(function (k) { v += AYAT[k - 1] - (by[k] || 0); });
+        cnt.textContent = n ? T(n2(n, 'سورة واحدة', 'سورتين', 'سور', 'سورة', 'surah', 'surahs') + ' · ' + versesTxt(v), n + ' surahs · ' + v + ' verses') : T('لسه مفيش سور متعلّم عليها.', 'No surahs ticked yet.');
+        go.disabled = !n;
+        chips.forEach(function (c) { var all = true, any = false; for (var s = c.a; s <= c.b; s++) { if (!had(s)) { any = true; if (!pick[s]) all = false; } } c.b1.classList.toggle('on', any && all); });
+      }
+      QSETS.forEach(function (q) {
+        var b1 = btn('b sm', T(q[0], q[1]) + (q[2] === q[3] ? '' : T(' كامل', ' (all)')), function () {
+          var all = true, s; for (s = q[2]; s <= q[3]; s++) if (!had(s) && !pick[s]) all = false;
+          for (s = q[2]; s <= q[3]; s++) if (!had(s)) { if (all) delete pick[s]; else pick[s] = 1; boxes[s].checked = !all; }
+          refresh();
+        });
+        b1.setAttribute('data-set', q[2] + '-' + q[3]); chips.push({ a: q[2], b: q[3], b1: b1 }); cr.appendChild(b1);
+      });
+      m.appendChild(cr);
+      var list = el('div', 'bulk');
+      for (var i = 114; i >= 1; i--) (function (s) {
+        var l = el('label', had(s) ? 'had' : ''), cb = el('input'); cb.type = 'checkbox'; cb.setAttribute('data-sur', s);
+        if (had(s)) { cb.checked = true; cb.disabled = true; }
+        cb.onchange = function () { if (cb.checked) pick[s] = 1; else delete pick[s]; refresh(); };
+        boxes[s] = cb; l.appendChild(cb); l.appendChild(el('span', 'sno', String(s))); l.appendChild(el('b', '', surName(s)));
+        l.appendChild(el('span', 'cnt', had(s) ? T('كاملة', 'Complete') : (by[s] ? T(by[s] + ' من ' + AYAT[s - 1], by[s] + ' of ' + AYAT[s - 1]) : versesTxt(AYAT[s - 1]))));
+        list.appendChild(l);
+      })(i);
+      m.appendChild(list); m.appendChild(cnt);
+      go = btn('b pri wide', T(GN('سجّل الحفظ', 'سجّلي الحفظ'), 'Record'), function () {
+        var ks = Object.keys(pick).map(Number); if (!ks.length) return;
+        var now = Date.now();
+        ks.forEach(function (s) { var left = AYAT[s - 1] - (by[s] || 0); if (left > 0) S.quran.push({ id: uid(), day: dkey(), at: now, surah: s, verses: left, bulk: true }); });
+        var nb = checkBadges(); save(); closeModal(); render();
+        if (nb.length) celebrate(0, T('وسام جديد', 'New badge'), null, nb); else toast(T('اتسجّل حفظ ', 'Recorded ') + T(n2(ks.length, 'سورة واحدة', 'سورتين', 'سور', 'سورة', 'surah', 'surahs'), ks.length + ' surahs') + '.');
+      }, 'check');
+      go.setAttribute('data-act', 'bulk-ok'); m.appendChild(go);
+      m.appendChild(el('p', 'muted small c', T('التسجيل ده للمتابعة بس، من غير نجوم.', 'This is a record only; it earns no stars.')));
+      refresh();
+    });
+  }
+  function descSheet(c) {   // the child describes, in their own words, what they did
+    modal(function (m) {
+      m.appendChild(el('h3', '', nm(c)));
+      var ta = el('textarea', 'tad'); ta.maxLength = 300; ta.value = c.desc || ''; ta.placeholder = T(GN('اكتب عملت إيه بكلامك', 'اكتبي عملتي إيه بكلامك'), 'Write what you did, in your own words'); ta.setAttribute('data-f', 'desc');
+      m.appendChild(field(T(GN('عملت إيه؟', 'عملتي إيه؟'), 'What did you do?'), ta));
+      var go = btn('b pri wide', T('حفظ', 'Save'), function () { var t = ta.value.trim().slice(0, 300); if (t) c.desc = t; else delete c.desc; save(); closeModal(); render(); toast(T('الوصف اتحفظ.', 'Description saved.')); }, 'check');
+      go.setAttribute('data-act', 'desc-ok'); m.appendChild(go);
+    });
+  }
+  function todayLog(v) {
+    var k = dkey(), list = S.claims.filter(function (c) { return c.day === k && c.st !== 'r'; }).sort(function (a, b) { return a.at - b.at; });
+    if (!list.length) return;
+    v.appendChild(el('h3', '', T(GN('اللي عملته النهارده', 'اللي عملتيه النهارده'), 'What I did today')));
+    var ul = el('ul', 'dlog'); ul.setAttribute('data-sec', 'today-log');
+    list.forEach(function (c) {
+      var li = el('li'), tx = el('div', 'tx'); li.setAttribute('data-log', c.id); tx.appendChild(el('b', '', nm(c)));
+      var det = c.surah ? surName(c.surah) + ' · ' + versesTxt(c.verses) : c.min ? minTxt(c.min) + (c.what ? ' · ' + c.what : '') : '';
+      if (det) tx.appendChild(el('small', '', det)); if (c.desc) tx.appendChild(el('small', '', c.desc));
+      li.appendChild(tx);
+      var b = btn('b sm', c.desc ? T('تعديل', 'Edit') : T(GN('اكتب وصف', 'اكتبي وصف'), 'Describe'), function () { descSheet(c); }, 'pencil'); b.setAttribute('data-act', 'desc'); li.appendChild(b);
+      ul.appendChild(li);
+    });
+    v.appendChild(ul);
   }
   function lastSurah() { var q = S.quran[S.quran.length - 1]; return q ? q.surah : 0; }
 
@@ -1054,6 +1195,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     });
     if (!any) v.appendChild(el('p', 'muted', T('مفيش مهام. الإضافة من الإعدادات.', 'No tasks yet. Add some in Settings.')));
     var ob = btn('b wide own-btn', T('مهمة من عندي', 'A task of my own'), ownSheet, 'plus'); ob.setAttribute('data-act', 'own-task'); v.appendChild(ob);
+    todayLog(v);
   }
   function ownSheet() {
     var grp = 'help', daily = false, IC = { study: 'notebook', quran: 'quran', help: 'heart' };
@@ -1061,12 +1203,15 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       m.appendChild(el('h3', '', T(GN('عملت حاجة حلوة مش في القايمة؟', 'عملتي حاجة حلوة مش في القايمة؟'), 'Did something good that is not on the list?')));
       var name = el('input', 'inp'); name.maxLength = 40; name.placeholder = T('مثلاً: قريت قصة لوحدي', 'e.g. Read a story by myself'); name.setAttribute('data-f', 'own-name');
       m.appendChild(field(T('المهمة', 'The task'), name));
+      var od = el('textarea', 'tad'); od.maxLength = 300; od.placeholder = T(GN('اكتب عملت إيه بالتفصيل (اختياري)', 'اكتبي عملتي إيه بالتفصيل (اختياري)'), 'Describe what you did (optional)'); od.setAttribute('data-f', 'own-desc');
+      m.appendChild(field(T('الوصف', 'Description'), od));
       m.appendChild(field(T('المجموعة', 'Group'), seg(GROUPS.filter(function (g) { return g[0] !== 'move'; }).map(function (g) { return [g[0], T(g[1], g[2])]; }), grp, function (v) { grp = v; }, 'grps')));
       m.appendChild(switchRow(T(GN('عايز أعملها كل يوم', 'عايزة أعملها كل يوم'), 'I want to do it every day'), G.approval ? T('لو اتوافق عليها هتتضاف لمهامك.', 'If approved, it joins your tasks.') : T('هتتضاف لمهامك.', 'It will join your tasks.'), false, function (on) { daily = on; }));
       var err = el('p', 'pinmsg'); m.appendChild(err);
       var go = btn('b pri wide', G.approval ? T(GN('ابعت للموافقة', 'ابعتي للموافقة'), 'Send for approval') : T(GN('سجّل', 'سجّلي'), 'Save'), function () {
         var n = name.value.trim().slice(0, 40); if (!n) { err.textContent = T(GN('اكتب المهمة الأول.', 'اكتبي المهمة الأول.'), 'Write the task first.'); return; }
-        markDone({ id: 'own' + uid(), key: '', grp: grp, name: n, icon: IC[grp], hue: 4, stars: 1 }, { own: true, suggest: daily });
+        var ex = { own: true, suggest: daily }, dd = od.value.trim().slice(0, 300); if (dd) ex.desc = dd;
+        markDone({ id: 'own' + uid(), key: '', grp: grp, name: n, icon: IC[grp], hue: 4, stars: 1 }, ex);
       }, 'check');
       go.setAttribute('data-act', 'own-ok'); m.appendChild(go);
     });
@@ -1208,7 +1353,12 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var s = el('div', 'stat' + (i === 0 ? ' main' : '')); s.appendChild(el('b', '', x[0])); s.appendChild(el('span', '', x[1])); g.appendChild(s);
     });
     v.appendChild(g);
-    if (!G.approval) v.appendChild(btn('b sm', T(GN('سجّل حفظ قديم', 'سجّلي حفظ قديم'), 'Record earlier memorizing'), function () { quranSheet({}); }, 'plus'));
+    if (!G.approval) {
+      var qr = el('div', 'exp');
+      var bb = btn('b pri sm', T(GN('حفظت سور كاملة', 'حفظتي سور كاملة'), 'Whole surahs memorized'), bulkSheet, 'check'); bb.setAttribute('data-act', 'bulk'); qr.appendChild(bb);
+      qr.appendChild(btn('b sm', T(GN('سجّل حفظ قديم', 'سجّلي حفظ قديم'), 'Record earlier memorizing'), function () { quranSheet({}); }, 'plus'));
+      v.appendChild(qr);
+    }
     if (!S.quran.length) { var e = el('div', 'empty'); e.appendChild(icon('quran')); e.appendChild(el('p', '', T('لسه مفيش حفظ متسجّل. لما مهمة «حفظ القرآن» تتحسب، السورة وعدد الآيات بيظهروا هنا.', 'Nothing recorded yet. When a «Quran memorizing» task is counted, the surah and verses show up here.'))); v.appendChild(e); return; }
     v.appendChild(el('h3', '', T('السور', 'Surahs')));
     Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).forEach(function (s) {
@@ -1530,7 +1680,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var tp = el('div', 'rtop'); tp.appendChild(badge(c.icon, c.hue));
       var tx = el('div', 'tx'); tx.appendChild(bdi(nm(c), 'tn'));
       var meta = [c.day === dkey() ? T('النهارده', 'Today') : wday(c.day) + ' ' + dshow(c.day)];
-      if (c.min) meta.push(minTxt(c.min)); if (c.what) meta.push(c.what); if (c.surah) meta.push(surName(c.surah) + ' · ' + versesTxt(c.verses));
+      if (c.min) meta.push(minTxt(c.min)); if (c.what) meta.push(c.what); if (c.desc) meta.push(c.desc); if (c.surah) meta.push(surName(c.surah) + ' · ' + versesTxt(c.verses));
       if (c.own) meta.push(T(GN('مهمة من عنده', 'مهمة من عندها'), 'Own task')); if (c.suggest) meta.push(T(GN('عايز يعملها كل يوم', 'عايزة تعملها كل يوم'), 'Wants it every day'));
       tx.appendChild(el('small', 'muted', meta.join(' · '))); tp.appendChild(tx); tp.appendChild(starNum('+' + c.stars)); card.appendChild(tp);
       var row = el('div', 'row');
@@ -1551,6 +1701,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       card.appendChild(row); v.appendChild(card);
     });
     v.appendChild(btn('b wide', T('تسجيل حفظ قرآن من غير نجوم', 'Record Quran memorizing (no stars)'), function () { quranSheet({}); }, 'quran'));
+    var bk = btn('b wide', T('تسجيل سور كاملة أو جزء كامل', 'Record whole surahs or a whole juz'), bulkSheet, 'check'); bk.setAttribute('data-act', 'bulk'); v.appendChild(bk);
   }
   function adminRow(x, kind) {
     var r = btn('arow', null, function () { editSheet(kind, x); });
@@ -1802,8 +1953,15 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     v.appendChild(el('h3', '', T('الشكل والصوت', 'Look and sound')));
     v.appendChild(switchRow(T('صوت الاحتفال', 'Celebration sound'), T('بيتقفل لوحده لو الجهاز مضبوط على تقليل الحركة.', 'Stays off when the device asks for reduced motion.'), G.sound, function (on) { G.sound = on; save(); }));
     v.appendChild(field(T('المظهر', 'Theme'), seg([['auto', T('زي الجهاز', 'Device')], ['light', T('فاتح', 'Light')], ['dark', T('غامق', 'Dark')]], G.theme, function (x) { G.theme = x; save(); applyTheme(); })));
+    v.appendChild(el('h3', '', T('متابعة ولي الأمر', 'Parent follow-up')));
+    v.appendChild(el('p', 'muted small', T('اختياري: كل مهمة ووصف وحفظ ومكافأة تتبعت كسطر في شيت جوجل بتاع ولي الأمر. الصق هنا رابط السكريبت بتاع الشيت.', 'Optional: every task, description, Quran record and reward is sent as a row to the parent\'s own Google Sheet. Paste the sheet\'s script link here.')));
+    var sI = el('input', 'inp'), sm = el('p', 'syncst'); sI.dir = 'ltr'; sI.value = G.sync || ''; sI.placeholder = 'https://script.google.com/macros/s/…/exec'; sI.setAttribute('data-f', 'sync-url');
+    function syncMsg() { var n = G.sync ? syncPending().length : 0; sm.textContent = !G.sync ? T('المتابعة مقفولة.', 'Follow-up is off.') : syncInfo.err ? T('ما وصلش للشيت (مفيش نت؟). هيتبعت لوحده بعدين. مستني: ', 'Could not reach the sheet (offline?). It will retry. Waiting: ') + n : n ? T('مستني يتبعت: ', 'Waiting to send: ') + n : T('كل حاجة اتبعتت للشيت.', 'Everything is in the sheet.'); }
+    sI.onchange = function () { var u = sI.value.trim(); if (u && !SYNC_RE.test(u)) { sm.textContent = T('الرابط لازم يكون رابط Apps Script وينتهي بـ /exec', 'The link must be an Apps Script link ending in /exec'); return; } G.sync = u; save(); if (u) syncNow(syncMsg); syncMsg(); };
+    v.appendChild(field(T('رابط الشيت', 'Sheet link'), sI)); syncMsg(); v.appendChild(sm);
+    if (G.sync) { var sb = btn('b sm', T('ابعت دلوقتي', 'Send now'), function () { sm.textContent = T('بيبعت…', 'Sending…'); syncNow(syncMsg); }, 'send'); sb.setAttribute('data-act', 'sync-now'); v.appendChild(sb); }
     v.appendChild(el('h3', '', T('البيانات', 'Data')));
-    v.appendChild(el('p', 'muted small', T('البيانات على الجهاز ده وفي مستندك الخاص على حسابك بس. مفيش إعلانات ولا تتبّع ولا مشاركة مع حد.', 'Data stays on this device and in your own private document on your account. No ads, no tracking, no sharing.')));
+    v.appendChild(el('p', 'muted small', G.sync ? T('البيانات على الجهاز ده، وبتتبعت نسخة من السجل لشيت ولي الأمر اللي فوق بس. مفيش إعلانات ولا تتبّع.', 'Data stays on this device, and a copy of the log goes only to the parent sheet set above. No ads, no tracking.') : T('البيانات على الجهاز ده وفي مستندك الخاص على حسابك بس. مفيش إعلانات ولا تتبّع ولا مشاركة مع حد.', 'Data stays on this device and in your own private document on your account. No ads, no tracking, no sharing.')));
     var msg = el('p', 'muted small');
     var row = el('div', 'exp');
     row.appendChild(btn('b', T('نسخة احتياطية', 'Copy backup'), function () { copyText(JSON.stringify(ROOT), msg); }, 'copy'));
@@ -1864,7 +2022,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     useDownloads: function (d) { DL = d || null; },   // masculine -> feminine pairs used so far (for tests)
     mount: function (r) {
       root = r; var loc = loadLocal(); if (loc) setRoot(loc);
-      hook(); render();
+      hook(); render(); syncSetup();
     },
     useStore: function (s) { store = s; s.load().then(function (x) { if (x && valid(x)) adopt(x); else save(); }).catch(function () { }); }
   };
