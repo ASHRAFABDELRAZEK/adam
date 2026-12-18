@@ -367,7 +367,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
    CONFIG holds this copy's defaults; the person's name and the app title can be changed in Settings. */
 (function () {
   'use strict';
-  var CONFIG = { key: 'stadam', name: ['آدم', 'Adam'], title: ['آدم', 'Adam'] };
+  var CONFIG = { key: 'stadam', name: ['آدم', 'Adam'], title: ['آدم', 'Adam'], cloud: 'https://script.google.com/macros/s/AKfycbwjPIM4o3tKEg9gUDi94cpczaqmZDUIa6ITU6gvCjAVazY88uYcASEmTPZ4p8q8RfJd/exec' };
 
   var ROOT = null, G = null, S = null, store = null, saveT = null, root = null;
   var tab = 'tasks', mtab = 'tasks', unlocked = false, lastAct = 0, M = null, weekOff = 0;
@@ -474,7 +474,7 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   /* ---------- state ---------- */
-  function freshG() { return { lang: 'ar', theme: 'auto', sound: true, title: '', approval: false, pin: null, pinFail: { n: 0, until: 0 }, sync: '' }; }
+  function freshG() { return { lang: 'ar', theme: 'auto', sound: true, title: '', approval: false, pin: null, pinFail: { n: 0, until: 0 }, sync: '', fam: '' }; }
   function fresh() {   // one child's profile
     return {
       id: 'p' + uid(), name: '', gender: 'm',
@@ -494,10 +494,82 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
   function switchTo(id) { ROOT.cur = id; setRoot(ROOT); }
   setRoot(freshRoot());
   function save() {
-    ROOT.updatedAt = Date.now();
+    ROOT.updatedAt = Date.now(); stampProfiles();
     try { localStorage.setItem(CONFIG.key, JSON.stringify(ROOT)); } catch (e) { }
     if (store) { clearTimeout(saveT); saveT = setTimeout(function () { store.save(ROOT).catch(function () { }); }, 1200); }
-    syncSoon();
+    syncSoon(); cloudSoon();
+  }
+  /* ---------- codes: family code + child code. A child's whole profile (tasks, stars, rewards, Quran, badges, settings)
+     is kept under the code, so the same code on another phone brings the same progress. ---------- */
+  var CODE_RE = /^[0-9A-Za-z\u0600-\u06FF_-]{1,20}$/, pHash = {}, cloudT = null, cloudBusy = false, pushed = {};
+  function endpoint() { var u = G.sync || CONFIG.cloud; return u && SYNC_RE.test(u) ? u : ''; }
+  function pBody(p) { var c = Object.assign({}, p); delete c.at; return JSON.stringify(c); }
+  function stampProfiles() { ROOT.profiles.forEach(function (p) { var h = pBody(p); if (pHash[p.id] !== undefined && pHash[p.id] !== h) p.at = Date.now(); pHash[p.id] = h; }); }
+  function post(o) { return fetch(endpoint(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ app: 'adam' }, o)) }).then(function (x) { return x.json(); }); }
+  function putProfile(x, code) {   // a profile that came from the cloud replaces the local one with the same code (or is added)
+    x = upgrade(x); x.code = code;
+    var i = -1; ROOT.profiles.forEach(function (p, k) { if (p.code === code) i = k; });
+    if (i >= 0) { x.id = ROOT.profiles[i].id; ROOT.profiles[i] = x; }
+    else { if (ROOT.profiles.some(function (p) { return p.id === x.id; })) x.id = 'p' + uid(); ROOT.profiles.push(x); }
+    pHash[x.id] = pBody(x); pushed[x.id] = x.at || 0;
+    setRoot(ROOT); try { localStorage.setItem(CONFIG.key, JSON.stringify(ROOT)); } catch (e) { }
+    return x;
+  }
+  function cloudSoon() { if (!G.fam || !endpoint()) return; clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 3000); }
+  function cloudPush() {
+    if (!G.fam || !endpoint() || cloudBusy) return;
+    var p = ROOT.profiles.filter(function (q) { return q.code && (q.at || 0) > (pushed[q.id] || 0); })[0];
+    if (!p) return;
+    cloudBusy = true; var at = p.at;
+    post({ act: 'save', fam: G.fam, code: p.code, name: pname(p), at: at, state: JSON.stringify(p) }).then(function (j) {
+      cloudBusy = false; if (!j || !j.ok) return;
+      if (j.stale && j.state) { try { putProfile(JSON.parse(j.state), p.code); render(); } catch (e) { } }
+      else pushed[p.id] = at;
+      cloudSoon();
+    }).catch(function () { cloudBusy = false; });
+  }
+  function cloudPull() {   // on start and when the app comes back to the front: take the newer copy, if another phone saved one
+    if (!G.fam || !endpoint()) return;
+    ROOT.profiles.filter(function (q) { return q.code; }).forEach(function (p) {
+      post({ act: 'load', fam: G.fam, code: p.code }).then(function (j) {
+        if (j && j.ok && j.found && (j.at || 0) > (p.at || 0) && !M) { try { putProfile(JSON.parse(j.state), p.code); render(); } catch (e) { } }
+        else if (j && j.ok && !j.found) { if (!p.at) p.at = Date.now(); cloudSoon(); }
+        else if (j && j.ok) pushed[p.id] = Math.max(pushed[p.id] || 0, j.at || 0), cloudSoon();
+      }).catch(function () { });
+    });
+  }
+  function codeSheet() {
+    var fam = G.fam || '', code = '';
+    modal(function (m) {
+      m.appendChild(el('h3', '', T('الدخول بالكود', 'Sign in with a code')));
+      m.appendChild(el('p', 'muted small', T('نفس الكود على أي موبايل بيجيب نفس التقدّم والإعدادات.', 'The same code on any phone brings the same progress and settings.')));
+      var fI = el('input', 'inp'), cI = el('input', 'inp'), msg = el('p', 'pinmsg');
+      fI.value = fam; fI.maxLength = 20; fI.inputMode = 'numeric'; fI.dir = 'ltr'; fI.setAttribute('data-f', 'fam');
+      cI.maxLength = 20; cI.inputMode = 'numeric'; cI.dir = 'ltr'; cI.setAttribute('data-f', 'code');
+      m.appendChild(field(T('كود العيلة', 'Family code'), fI)); m.appendChild(field(T('كود الطفل', 'Child code'), cI)); m.appendChild(msg);
+      var go = btn('b pri wide', T('دخول', 'Sign in'), function () {
+        fam = fI.value.trim(); code = cI.value.trim();
+        if (!CODE_RE.test(fam) || !CODE_RE.test(code)) { msg.textContent = T('اكتب كود العيلة وكود الطفل.', 'Enter the family code and the child code.'); return; }
+        if (!endpoint()) { msg.textContent = T('الدخول بالكود مش متفعّل لسه.', 'Code sign-in is not set up yet.'); return; }
+        go.disabled = true; msg.textContent = T('بيدوّر…', 'Looking…');
+        post({ act: 'load', fam: fam, code: code }).then(function (j) {
+          go.disabled = false;
+          if (!j || !j.ok) { msg.textContent = T('حصلت مشكلة. جرّب تاني.', 'Something went wrong. Try again.'); return; }
+          if (j.found) {
+            var x; try { x = putProfile(JSON.parse(j.state), code); } catch (e) { msg.textContent = T('البيانات مش مقروءة.', 'Could not read the data.'); return; }
+            G.fam = fam; switchTo(x.id); tab = 'tasks'; save(); closeModal(); render(); toast(T('أهلاً ', 'Welcome ') + pname(x));
+          } else {
+            var taken = ROOT.profiles.filter(function (q) { return q.code === code; })[0];
+            clear(m); m.appendChild(el('h3', '', T('كود جديد', 'A new code')));
+            m.appendChild(el('p', 'muted', T('الكود ده مش متسجّل قبل كده. تربطه بـ', 'This code is new. Link it to ') + person() + T(' اللي على الجهاز ده؟ تقدّمه هيتحفظ تحت الكود.', ' on this device? The progress will be kept under the code.')));
+            var row = el('div', 'row');
+            var yes = btn('b pri', T('اربط', 'Link'), function () { if (taken && taken !== S) delete taken.code; G.fam = fam; S.code = code; S.at = Date.now(); save(); closeModal(); render(); toast(T('الكود اتربط. التقدّم بيتحفظ.', 'Code linked. Progress is being saved.')); }, 'check'); yes.setAttribute('data-act', 'code-link');
+            row.appendChild(yes); row.appendChild(btn('b', T('رجوع', 'Back'), closeModal)); m.appendChild(row);
+          }
+        }).catch(function () { go.disabled = false; msg.textContent = T('مفيش نت. جرّب تاني.', 'No connection. Try again.'); });
+      }, 'unlock');
+      go.setAttribute('data-act', 'code-ok'); m.appendChild(go);
+    });
   }
   /* ---------- parent follow-up sheet (optional): every task, own note, Quran record, break and reward is sent as a
      row to a Google Sheet through the parent's own Apps Script web app. Off until the parent sets the link. ---------- */
@@ -524,13 +596,13 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     Object.keys(done).forEach(function (id) { if (!live[id] && done[id] !== 'x') out.push({ r: [id], h: 'x', del: true }); });
     return out;
   }
-  function syncSoon() { if (!G.sync) return; clearTimeout(syncT); syncT = setTimeout(syncNow, 2500); }
+  function syncSoon() { if (!(G.sync || G.fam) || !endpoint()) return; clearTimeout(syncT); syncT = setTimeout(syncNow, 2500); }
   function syncNow(cb) {
-    if (!G.sync || !SYNC_RE.test(G.sync) || syncBusy) { if (cb) cb(false); return; }
+    if (!(G.sync || G.fam) || !endpoint() || syncBusy) { if (cb) cb(false); return; }
     var out = syncPending().slice(0, 300);
     if (!out.length) { syncInfo = { at: Date.now(), err: '' }; if (cb) cb(true); return; }
     syncBusy = true;
-    fetch(G.sync, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: 'adam', rows: out.filter(function (o) { return !o.del; }).map(function (o) { return o.r; }), gone: out.filter(function (o) { return o.del; }).map(function (o) { return o.r[0]; }) }) })
+    fetch(endpoint(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ app: 'adam', act: 'log', rows: out.filter(function (o) { return !o.del; }).map(function (o) { return o.r; }), gone: out.filter(function (o) { return o.del; }).map(function (o) { return o.r[0]; }) }) })
       .then(function (x) { return x.json(); })
       .then(function (j) {
         syncBusy = false;
@@ -547,12 +619,14 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       var q = new URLSearchParams(location.search), u = q.get('sync');
       if (u && SYNC_RE.test(u)) { G.sync = u; save(); q.delete('sync'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(function () { toast(T('المتابعة اتفعّلت على الجهاز ده.', 'Follow-up is on for this device.')); }, 600); }
     } catch (e) { }
-    window.addEventListener('online', syncSoon);
-    syncSoon();
+    ROOT.profiles.forEach(function (p) { pHash[p.id] = pBody(p); });
+    window.addEventListener('online', function () { syncSoon(); cloudSoon(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) cloudPull(); });
+    syncSoon(); cloudPull();
   }
   // v1 = one person's state (first versions of the app); v2 = shared settings + several child profiles
   function valid(x) { return x && ((x.v === 1 && Array.isArray(x.tasks) && Array.isArray(x.claims)) || (x.v === 2 && Array.isArray(x.profiles) && x.profiles.length > 0)); }
-  var SHARED = ['lang', 'theme', 'sound', 'title', 'approval', 'pin', 'pinFail', 'sync'];
+  var SHARED = ['lang', 'theme', 'sound', 'title', 'approval', 'pin', 'pinFail', 'sync', 'fam'];
   function upgradeRoot(x) {
     x = JSON.parse(JSON.stringify(x));
     if (x.v === 1) {   // the existing single user becomes the first profile (Adam, boy); nothing is dropped
@@ -1581,6 +1655,8 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
       m.appendChild(l);
       var mg = btn('b wide', T('إضافة طفل أو تعديل', 'Add or edit children'), function () { closeModal(); tab = 'manage'; mtab = 'set'; render(); setTimeout(function () { var x = document.getElementById('kids'); if (x) x.scrollIntoView(); }, 30); }, 'sliders');
       m.appendChild(mg);
+      if (endpoint()) { var cb = btn('b wide', T('الدخول بالكود', 'Sign in with a code'), codeSheet, 'unlock'); cb.setAttribute('data-act', 'code'); cb.style.marginTop = '8px'; m.appendChild(cb);
+        if (S.code) m.appendChild(el('p', 'muted small c', T('كود ', 'Code of ') + person() + ': ' + G.fam + ' / ' + S.code)); }
     });
   }
   function profileEdit(p) {   // p null = new child
@@ -1953,10 +2029,15 @@ table.wt{width:100%;border-collapse:separate;border-spacing:0;background:var(--c
     v.appendChild(el('h3', '', T('الشكل والصوت', 'Look and sound')));
     v.appendChild(switchRow(T('صوت الاحتفال', 'Celebration sound'), T('بيتقفل لوحده لو الجهاز مضبوط على تقليل الحركة.', 'Stays off when the device asks for reduced motion.'), G.sound, function (on) { G.sound = on; save(); }));
     v.appendChild(field(T('المظهر', 'Theme'), seg([['auto', T('زي الجهاز', 'Device')], ['light', T('فاتح', 'Light')], ['dark', T('غامق', 'Dark')]], G.theme, function (x) { G.theme = x; save(); applyTheme(); })));
+    if (endpoint()) {
+      v.appendChild(el('h3', '', T('الأكواد', 'Codes')));
+      v.appendChild(el('p', 'muted small', G.fam ? T('كود العيلة: ', 'Family code: ') + G.fam + ' · ' + ROOT.profiles.map(function (q) { return pname(q) + ': ' + (q.code || T('من غير كود', 'no code')); }).join(' · ') : T('كل طفل ليه كود. نفس الكود على أي موبايل بيجيب نفس التقدّم.', 'Each child has a code. The same code on any phone brings the same progress.')));
+      var cbt = btn('b sm', T('الدخول بالكود أو ربط كود', 'Sign in or link a code'), codeSheet, 'unlock'); cbt.setAttribute('data-act', 'code'); v.appendChild(cbt);
+    }
     v.appendChild(el('h3', '', T('متابعة ولي الأمر', 'Parent follow-up')));
     v.appendChild(el('p', 'muted small', T('اختياري: كل مهمة ووصف وحفظ ومكافأة تتبعت كسطر في شيت جوجل بتاع ولي الأمر. الصق هنا رابط السكريبت بتاع الشيت.', 'Optional: every task, description, Quran record and reward is sent as a row to the parent\'s own Google Sheet. Paste the sheet\'s script link here.')));
     var sI = el('input', 'inp'), sm = el('p', 'syncst'); sI.dir = 'ltr'; sI.value = G.sync || ''; sI.placeholder = 'https://script.google.com/macros/s/…/exec'; sI.setAttribute('data-f', 'sync-url');
-    function syncMsg() { var n = G.sync ? syncPending().length : 0; sm.textContent = !G.sync ? T('المتابعة مقفولة.', 'Follow-up is off.') : syncInfo.err ? T('ما وصلش للشيت (مفيش نت؟). هيتبعت لوحده بعدين. مستني: ', 'Could not reach the sheet (offline?). It will retry. Waiting: ') + n : n ? T('مستني يتبعت: ', 'Waiting to send: ') + n : T('كل حاجة اتبعتت للشيت.', 'Everything is in the sheet.'); }
+    function syncMsg() { var on = (G.sync || G.fam) && endpoint(), n = on ? syncPending().length : 0; sm.textContent = !on ? T('المتابعة مقفولة.', 'Follow-up is off.') : syncInfo.err ? T('ما وصلش للشيت (مفيش نت؟). هيتبعت لوحده بعدين. مستني: ', 'Could not reach the sheet (offline?). It will retry. Waiting: ') + n : n ? T('مستني يتبعت: ', 'Waiting to send: ') + n : T('كل حاجة اتبعتت للشيت.', 'Everything is in the sheet.'); }
     sI.onchange = function () { var u = sI.value.trim(); if (u && !SYNC_RE.test(u)) { sm.textContent = T('الرابط لازم يكون رابط Apps Script وينتهي بـ /exec', 'The link must be an Apps Script link ending in /exec'); return; } G.sync = u; save(); if (u) syncNow(syncMsg); syncMsg(); };
     v.appendChild(field(T('رابط الشيت', 'Sheet link'), sI)); syncMsg(); v.appendChild(sm);
     if (G.sync) { var sb = btn('b sm', T('ابعت دلوقتي', 'Send now'), function () { sm.textContent = T('بيبعت…', 'Sending…'); syncNow(syncMsg); }, 'send'); sb.setAttribute('data-act', 'sync-now'); v.appendChild(sb); }
